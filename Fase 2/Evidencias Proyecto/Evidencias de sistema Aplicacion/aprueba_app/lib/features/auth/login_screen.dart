@@ -1,3 +1,4 @@
+import 'dart:async';
 import '../../core/widgets/app_version.dart';
 
 import 'package:flutter/material.dart';
@@ -29,15 +30,53 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _loading = false;
   bool _obscure = true;
   String? _error;
+  Timer? _cooldownTimer;
+  DateTime? _blockedUntil;
+  String? _blockedEmail;
+
+  int get _remaining => _blockedEmail == _emailCtrl.text.trim().toLowerCase()
+      ? ((_blockedUntil?.difference(DateTime.now()).inMilliseconds ?? 0) / 1000).ceil().clamp(0, 3600)
+      : 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailCtrl.addListener(_emailChanged);
+  }
+
+  void _emailChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _startCooldown(int seconds, String email) {
+    _blockedEmail = email;
+    _blockedUntil = DateTime.now().add(Duration(seconds: seconds));
+    _cooldownTimer?.cancel();
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) { timer.cancel(); return; }
+      setState(() {
+        if (!DateTime.now().isBefore(_blockedUntil!)) {
+          timer.cancel();
+          _blockedUntil = null;
+          _error = null;
+        }
+      });
+    });
+  }
+
 
   @override
   void dispose() {
+    _cooldownTimer?.cancel();
+    _emailCtrl.removeListener(_emailChanged);
     _emailCtrl.dispose();
     _passCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _login() async {
+    if (_loading || _remaining > 0) return;
+    final attemptedEmail = _emailCtrl.text.trim().toLowerCase();
     setState(() {
       _loading = true;
       _error = null;
@@ -50,9 +89,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ref.invalidate(profileProvider);
       ref.invalidate(progressSnapshotProvider);
       ref.invalidate(progressProvider);
-      if (mounted) context.go('/home');
+      if (mounted) {
+        context.go('/home');
+      }
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) {
+        setState(() {
+          _error = e.message;
+          if (e.retryAfterSeconds > 0) {
+            _startCooldown(e.retryAfterSeconds, attemptedEmail);
+          }
+        });
+      }
+
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -220,7 +269,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 10),
-                      Text(_error!, style: TextStyle(color: c.danger)),
+                      Text(
+                        _remaining > 0
+                            ? '${tr(context, 'Demasiados intentos. Puedes volver a intentarlo en', 'Too many attempts. Try again in')} ${(_remaining ~/ 60).toString().padLeft(2, '0')}:${(_remaining % 60).toString().padLeft(2, '0')}'
+                            : _error!,
+                        style: TextStyle(color: c.danger),
+                      ),
                     ],
                     const SizedBox(height: 22),
                     SizedBox(
@@ -238,7 +292,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        onPressed: _loading ? null : _login,
+                        onPressed: _loading || _remaining > 0 ? null : _login,
                         child: _loading
                             ? SizedBox(
                                 height: 20,

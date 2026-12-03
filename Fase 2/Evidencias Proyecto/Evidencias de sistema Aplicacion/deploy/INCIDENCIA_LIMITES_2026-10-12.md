@@ -15,3 +15,8 @@ Validación local: 45 pruebas previas y tres nuevas (dos de caché y una de limi
 Despliegue correctivo con respaldo /var/backups/shamii/aprueba-before-mobile-20261012-205010.tar.gz. La validación pública con registro temporal quedó bloqueada por la cuota de Firestore; no se dio por aprobada. La recuperación del servicio depende del restablecimiento de esa cuota externa. No se activó facturación ni se cambiaron permisos.
 
 Resultado final: 48 pruebas API aprobadas, 6 Flutter aprobadas, analizador sin incidencias. En Chrome público la interfaz móvil realizó sólo una consulta de perfil durante la espera de 12 segundos y no produjo errores JavaScript. La API desplegada devuelve DATABASE_QUOTA_EXCEEDED en el health basado en lectura. Respaldo final: /var/backups/shamii/aprueba-before-mobile-20261012-205327.tar.gz. Registro/login/práctica completos deben repetirse después de recuperarse la cuota del servicio; no se afirmaron como validados en producción en esta incidencia.
+
+
+## Actualización del 2 de diciembre de 2026
+
+La política histórica de 10 fallos por cuenta cada 15 minutos fue reemplazada por esperas progresivas desde el quinto fallo, almacenadas en Firestore, con un límite adicional por IP. La política vigente y sus pruebas están en [AUTH_SETUP](../aprueba_api/AUTH_SETUP.md#protección-progresiva-del-inicio-de-sesión).

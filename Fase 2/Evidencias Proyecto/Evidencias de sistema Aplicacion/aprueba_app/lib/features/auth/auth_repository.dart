@@ -13,7 +13,8 @@ class ApiException implements Exception {
   final String message;
   final String? code;
   final String? field;
-  ApiException(String value, {this.code, this.field})
+  final int retryAfterSeconds;
+  ApiException(String value, {this.code, this.field, this.retryAfterSeconds = 0})
     : message = translateSystemText(ApiClient.languageCode, value);
 
   @override
@@ -28,7 +29,9 @@ class AuthRepository {
       final msg = err['message'];
       return ApiException(
         msg is String ? msg : fallback,
-        code: err['code']?.toString(),
+        code: (err['code'] ?? (err['details'] is Map ? err['details']['code'] : null))?.toString(),
+        retryAfterSeconds: int.tryParse((err['details'] is Map ? err['details']['retryAfterSeconds'] : null)?.toString() ?? e.response?.headers.value('retry-after') ?? '') ?? 0,
+
         field: err['field']?.toString(),
       );
     }

@@ -15,7 +15,7 @@ test('Verification resend is limited by Firebase UID rather than shared source I
     assert.equal((await request('two')).status,200);
   }finally{await new Promise(resolve=>server.close(resolve));}
 });
-test('Successful logins and another account do not consume the failed-login budget', async () => {
+test('Successful logins do not consume the IP budget; failed requests across accounts share it', async () => {
   const app=express();app.use(express.json());
   const {loginLimiter,registerLimiter}=createAuthLimiters(true);
   app.post('/login',loginLimiter,(req,res)=>res.status(req.body.fail?401:200).json({ok:!req.body.fail}));
@@ -25,9 +25,9 @@ test('Successful logins and another account do not consume the failed-login budg
   const post=async(path,email,fail=false)=>{const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,fail})});await r.text();return r.status;};
   try{
     for(let i=0;i<12;i++)assert.equal(await post('/login','test@example.com'),200);
-    for(let i=0;i<10;i++)assert.equal(await post('/login','test@example.com',true),401);
+    for(let i=0;i<60;i++)assert.equal(await post('/login','test@example.com',true),401);
     assert.equal(await post('/login','TEST@example.com',true),429);
-    assert.equal(await post('/login','other@example.com'),200);
+    assert.equal(await post('/login','other@example.com'),429);
     assert.equal(await post('/register','new@example.com'),200);
   }finally{await new Promise(resolve=>server.close(resolve));}
 });

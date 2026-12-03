@@ -24,3 +24,41 @@ Los perfiles creados por el código anterior carecen de contraseña: no se puede
 `npm test` ejecuta regresiones aisladas sin datos ni cuentas reales. `npm run test:emulator` ejecuta el flujo completo contra emuladores; exige `AUTH_TEST_PROJECT_ID` que empiece con `demo-` y usa solamente cuentas de prueba creadas durante la ejecución.
 
 En `aprueba_student_web`, `npm test` verifica renovación concurrente, rechazo de credenciales, fallo transitorio de red y cierre de sesión durante una renovación. Las rutas de recuperación son `/recuperar-contrasena` y `/restablecer-contrasena`. El onboarding se exige tanto en la navegación web como en los endpoints funcionales de la API.
+
+## Protección progresiva del inicio de sesión
+
+Desde la revisión del 2 de diciembre de 2026, los fallos se registran por correo normalizado en una ventana de 30 minutos.
+
+| Fallos | Espera |
+|---|---|
+| 1 a 4 | Sin espera adicional |
+| 5 | 30 segundos |
+| 6 | 1 minuto |
+| 7 | 2 minutos |
+| 8 | 5 minutos |
+| 9 y siguientes | 15 minutos |
+
+Las peticiones durante la espera no verifican la contraseña, no suman fallos y no prolongan el bloqueo. Una espera activa se respeta aunque termine la ventana de 30 minutos. Una vez vencidas ambas, comienza una nueva ventana. Un acceso correcto reinicia el contador.
+
+Los contadores se guardan mediante transacciones en la colección privada `loginAttempts`, con identificadores SHA-256 del correo normalizado. Sobreviven a reinicios de la API. Una reserva de 45 segundos serializa la comprobación por correo; las peticiones simultáneas reciben una espera breve de 1 segundo. Las reservas caducan si una petición se interrumpe y los resultados antiguos no sobrescriben los de una petición posterior. Los errores de infraestructura no cuentan como contraseñas incorrectas.
+
+En producción se permiten además 60 peticiones fallidas por IP cada 15 minutos. Los accesos correctos no consumen ese presupuesto. Este límite por IP reside en la memoria del proceso; el progresivo por correo reside en Firestore. Firebase conserva sus propias protecciones adicionales.
+
+La API responde HTTP 429 con `Retry-After` y `error.details.retryAfterSeconds`. El código del bloqueo por correo es `AUTH_LOGIN_COOLDOWN`, y el del límite por IP es `AUTH_RATE_LIMITED`. Web y móvil muestran una cuenta atrás y deshabilitan el envío. La API aplica la espera aunque se recargue la página, se cierre la aplicación o se modifique el reloj local.
+
+La recuperación de contraseña permanece disponible con su límite independiente. Solicitar un correo no borra los fallos. Completar un restablecimiento válido a través de `/auth/reset-password` elimina el bloqueo del correo confirmado por Firebase. La página alojada de Firebase no pasa por ese endpoint y en ese caso se respeta la espera restante.
+
+Los fallos no deshabilitan permanentemente la cuenta ni fuerzan un cambio de contraseña. Los mismos mensajes y límites se aplican a correos inexistentes. Las reglas globales de Firestore deniegan acceso directo desde clientes a esta colección.
+
+El campo `expiresAt` permite habilitar limpieza TTL en Firestore. La validez de los bloqueos se calcula con fechas del servidor y no depende de esa limpieza.
+
+### Pruebas
+
+- `npm test` incluye las regresiones de los límites por IP.
+- `npm run test:login-security:emulator` verifica progresión, persistencia, concurrencia, caducidad de reservas, expiración de ventana y respuesta de espera.
+- `npm run test:emulator` incluye cinco contraseñas incorrectas, bloqueo, recuperación y acceso con la contraseña nueva.
+- GitHub Actions ejecuta ambos grupos en el proyecto aislado de emuladores.
+
+Las pruebas requieren `AUTH_TEST_PROJECT_ID` con prefijo `demo-`, Firestore en `127.0.0.1:8080` y Auth en `127.0.0.1:9099`. Se utilizan cuentas ficticias.
+
+Referencia de diseño: [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html).

@@ -61,7 +61,7 @@ jobs:
           java-version: '21'
       - run: npm ci --ignore-scripts
       - name: Isolated authorization, deletion and shared-contract tests
-        run: npx --yes firebase-tools@15.31.0 emulators:exec --project demo-aprueba-ci --only auth,firestore --config ../database/firebase.json "npm run test:emulator && npm run test:practice:emulator && npm run test:medals:emulator && npm run test:improvements:emulator && npm run test:social:emulator && npm run test:security:emulator && npm run test:account-deletion:emulator && npm run test:parity:emulator && npm run test:paypal:emulator && npm run test:quota:emulator && npm run test:arena:emulator && npm run test:facsimile:emulator"
+        run: npx --yes firebase-tools@15.31.0 emulators:exec --project demo-aprueba-ci --only auth,firestore --config ../database/firebase.json "npm run test:emulator && npm run test:login-security:emulator && npm run test:practice:emulator && npm run test:medals:emulator && npm run test:improvements:emulator && npm run test:social:emulator && npm run test:security:emulator && npm run test:account-deletion:emulator && npm run test:parity:emulator && npm run test:paypal:emulator && npm run test:quota:emulator && npm run test:arena:emulator && npm run test:facsimile:emulator"
   flutter:
     runs-on: ubuntu-latest
     defaults:

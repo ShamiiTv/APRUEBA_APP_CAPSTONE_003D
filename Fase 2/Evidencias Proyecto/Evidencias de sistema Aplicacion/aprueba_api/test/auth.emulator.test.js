@@ -168,3 +168,25 @@ test('profile PATCH persists preferences across login while protecting rewards a
   assert.equal((await request('/auth/me',{ dailyReminder:true },token,'PATCH')).data.dailyReminder,true);
   assert.equal((await request('/auth/profile',{ theme:'light' },undefined,'PATCH')).status,401);
 });
+
+
+test('progressive login protection counts invalid credentials, returns cooldown, and preserves password recovery', async () => {
+  const email = 'throttle-' + randomUUID() + '@example.test';
+  const password = 'Valid-password-123';
+  const registered = await request('/auth/register', {name: 'Prueba de acceso', email, password});
+  assert.equal(registered.status, 201);
+  users.add(registered.data.user.uid);
+  for (let i = 0; i < 4; i++) {
+    assert.equal((await request('/auth/login', {email, password: 'Wrong-password-123'})).status, 401);
+  }
+  const blocked = await request('/auth/login', {email: email.toUpperCase(), password: 'Wrong-password-123'});
+  assert.equal(blocked.status, 429);
+  assert.equal(blocked.error.details.code, 'AUTH_LOGIN_COOLDOWN');
+  assert.equal(blocked.error.details.retryAfterSeconds, 30);
+  assert.equal((await request('/auth/login', {email, password})).status, 429);
+  assert.equal((await request('/auth/forgot-password', {email})).status, 200);
+  const oobCode = await codeFor(email);
+  assert.ok(oobCode);
+  assert.equal((await request('/auth/reset-password', {oobCode, password: 'New-password-123'})).status, 200);
+  assert.equal((await request('/auth/login', {email, password: 'New-password-123'})).status, 200);
+});

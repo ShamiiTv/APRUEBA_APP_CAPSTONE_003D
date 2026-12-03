@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'l10n.dart';
 
 const _englishSystemText = <String, String>{
+  "Demasiados intentos. Intenta más tarde.": "Too many attempts. Please try again later.",
   "Facsímil requiere el plan Acceso completo vigente.":
       "Mock exams require an active Full access plan.",
   "Revisa la prueba, dificultad y cantidad de preguntas.":

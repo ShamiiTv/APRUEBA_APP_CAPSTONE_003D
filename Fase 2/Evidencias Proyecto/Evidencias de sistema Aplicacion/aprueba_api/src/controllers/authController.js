@@ -1,3 +1,4 @@
+import { createLoginThrottle, loginCooldown } from '../services/loginThrottle.js';
 import {clientTokens} from '../services/browserSession.js';
 import {profileView} from '../services/profileView.js';
 import { db, auth } from '../config/firebase.js';
@@ -7,6 +8,8 @@ import { practiceDate, dailyQuota } from '../services/practice.js';
 import { profilePatch } from '../services/profileSettings.js';
 import { balances } from '../services/medals.js';
 import { leaveGroupsOnDelete, removeUserReactions } from '../services/accountDeletion.js';
+
+const loginThrottle = createLoginThrottle(db);
 
 // Día calendario en hora de Chile (YYYY-MM-DD), para que el "día" no cambie a las 21:00.
 function chileDate(date = new Date()) {
@@ -116,6 +119,7 @@ export async function register(req, res) {
 }
 
 export async function login(req, res) {
+  let attempt;
   try {
     const { email, password } = req.body || {};
 
@@ -124,6 +128,8 @@ export async function login(req, res) {
     }
 
     const emailClean = email.trim().toLowerCase();
+    attempt = await loginThrottle.begin(emailClean);
+    if (attempt.retryAfterSeconds) return loginCooldown(res, attempt.retryAfterSeconds);
     const authTime = Date.now();
     const identity = await passwordRequest('signInWithPassword', { email: emailClean, password, returnSecureToken: true });
     const userDoc = await db.collection('users').doc(identity.localId).get();
@@ -135,6 +141,9 @@ export async function login(req, res) {
     const uid = userDoc.id;
     const userRef = userDoc.ref;
     const account = await auth.getUser(uid);
+    const completed = await loginThrottle.finish(attempt, 'success');
+    if (!completed) throw new Error('Login attempt expired');
+    attempt = null;
     const rewards = [];
 
     // +1 bronce la primera vez que entra cada día. Si falla, el login igual funciona.
@@ -189,10 +198,23 @@ export async function login(req, res) {
         : null,
     });
   } catch (error) {
-    if (['INVALID_LOGIN_CREDENTIALS', 'INVALID_PASSWORD', 'EMAIL_NOT_FOUND', 'USER_DISABLED'].includes(error.code)) {
-      return res.fail('Credenciales inválidas. Si tu cuenta es antigua, usa Recuperar contraseña.', null, 401);
+    if (attempt?.requestId && ['INVALID_LOGIN_CREDENTIALS', 'INVALID_PASSWORD', 'EMAIL_NOT_FOUND', 'USER_DISABLED'].includes(error.code)) {
+      try {
+        const result = await loginThrottle.finish(attempt, 'failure');
+        attempt = null;
+        if (!result) return res.fail('No se pudo iniciar sesión. Intenta nuevamente.', null, 503);
+        if (result.retryAfterSeconds) return loginCooldown(res, result.retryAfterSeconds);
+        return res.fail('Credenciales inválidas. Si tu cuenta es antigua, usa Recuperar contraseña.', null, 401);
+      } catch {
+        return res.fail('No se pudo iniciar sesión. Intenta nuevamente.', null, 503);
+      }
     }
+    if (error.code === 'TOO_MANY_ATTEMPTS_TRY_LATER') return loginCooldown(res, 60);
     return res.fail('No se pudo iniciar sesión. Intenta nuevamente.', null, 503);
+  } finally {
+    if (attempt?.requestId) {
+      await loginThrottle.finish(attempt, 'release').catch(() => {});
+    }
   }
 }
 
@@ -313,7 +335,8 @@ export async function resetPassword(req, res) {
     return res.fail('Ingresa un enlace válido y una contraseña de entre 8 y 128 caracteres', null, 400);
   }
   try {
-    await passwordRequest('resetPassword', { oobCode, newPassword: password });
+    const identity = await passwordRequest('resetPassword', { oobCode, newPassword: password });
+    if (validEmail(identity.email)) await loginThrottle.clear(identity.email);
     return res.success({ message: 'Contraseña actualizada. Inicia sesión con tu nueva contraseña.' });
   } catch (error) {
     if (['EXPIRED_OOB_CODE', 'INVALID_OOB_CODE'].includes(error.code)) return res.fail('El enlace expiró o ya fue utilizado. Solicita uno nuevo.', null, 400);

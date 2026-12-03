@@ -8,8 +8,8 @@ import { generateTokens, authenticateToken, refreshSession, requireOnboarding, r
 process.env.JWT_SECRET = 'isolated-test-access-secret-not-for-deployment';
 process.env.JWT_REFRESH_SECRET = 'isolated-test-refresh-secret-not-for-deployment';
 process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
-const originals = { fetch: globalThis.fetch, collection: db.collection, batch: db.batch, getUser: auth.getUser, createUser: auth.createUser, deleteUser: auth.deleteUser };
-after(() => { globalThis.fetch = originals.fetch; db.collection = originals.collection; db.batch = originals.batch; auth.getUser = originals.getUser; auth.createUser = originals.createUser; auth.deleteUser = originals.deleteUser; });
+const originals = { fetch: globalThis.fetch, collection: db.collection, runTransaction: db.runTransaction, batch: db.batch, getUser: auth.getUser, createUser: auth.createUser, deleteUser: auth.deleteUser };
+after(() => { globalThis.fetch = originals.fetch; db.collection = originals.collection; db.runTransaction = originals.runTransaction; db.batch = originals.batch; auth.getUser = originals.getUser; auth.createUser = originals.createUser; auth.deleteUser = originals.deleteUser; });
 
 function response() {
   return { status: 200, success(data, meta, status = 200) { this.status = status; this.data = data; return this; }, fail(message, details, status) { this.status = status; this.error = message; return this; } };
@@ -22,12 +22,25 @@ test('email guard rejects missing and forged verification and accepts only Fireb
   let allowed=false;requireVerifiedEmail({user:{firebaseAccount:{emailVerified:true}}},response(),()=>{allowed=true;});assert.equal(allowed,true);
 });
 function profile(data = { plan: 'free', onboardingCompleted: false }) {
+  const attempts = new Map();
+  const attemptRef = id => ({
+    id, throttle: true,
+    get: async () => ({data: () => attempts.get(id)}),
+    delete: async () => attempts.delete(id),
+  });
+  db.runTransaction = async callback => callback({
+    get: ref => ref.get(),
+    set: (ref, value) => { if (ref.throttle) attempts.set(ref.id, value); },
+    update: () => {},
+    delete: ref => attempts.delete(ref.id),
+  });
   const ref = { id: 'test-user', get: async () => ({ id: 'test-user', exists: true, data: () => data }), collection: () => ({ doc: () => ({get:async()=>({exists:false})}) }), update: async () => {} };
-  db.collection = () => ({ doc: () => ref, where: () => ({ limit: () => ({ get: async () => ({ empty: true, docs: [] }) }) }) });
+  db.collection = name => name === 'loginAttempts' ? {doc: attemptRef} : ({ doc: () => ref, where: () => ({ limit: () => ({ get: async () => ({ empty: true, docs: [] }) }) }) });
   return ref;
 }
 
 test('login rejects an incorrect password and never issues tokens', async () => {
+  profile();
   globalThis.fetch = async () => identityResponse(false, { error: { message: 'INVALID_PASSWORD' } });
   const res = response();
   await login({ body: { email: 'test@example.test', password: 'incorrect' } }, res);

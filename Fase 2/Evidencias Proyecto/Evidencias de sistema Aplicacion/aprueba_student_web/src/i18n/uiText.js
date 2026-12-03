@@ -1,4 +1,5 @@
 const EN = {
+  "Demasiados intentos. Intenta más tarde.": "Too many attempts. Please try again later.",
   "Facsímil requiere el plan Acceso completo vigente.": "Mock exams require an active Full access plan.",
   "Revisa la prueba, dificultad y cantidad de preguntas.": "Check your test, difficulty and question count.",
   "No hay suficientes preguntas disponibles para esta selección.": "Not enough questions are available for this selection.",

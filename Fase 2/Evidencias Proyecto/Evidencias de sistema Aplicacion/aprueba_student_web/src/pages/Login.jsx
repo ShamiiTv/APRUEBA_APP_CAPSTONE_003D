@@ -1,7 +1,7 @@
 import PasswordField from '../components/PasswordField';
 import {useTheme} from '../context/useTheme';
 import {uiText} from '../i18n/uiText';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 
@@ -13,13 +13,28 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(null);
+  const [now, setNow] = useState(Date.now);
+  const remaining = cooldown?.email === email.trim().toLowerCase()
+    ? Math.max(0, Math.ceil((cooldown.until - now) / 1000)) : 0;
+  const countdown = String(Math.floor(remaining / 60)).padStart(2, '0') + ':' + String(remaining % 60).padStart(2, '0');
+  useEffect(() => {
+    if (!cooldown) return;
+    const timer = setInterval(() => {
+      const time = Date.now();
+      setNow(time);
+      if (time >= cooldown.until) { setCooldown(null); setError(null); }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [cooldown]);
+
 
   const { loginUser } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (loading) return;
+    if (loading || remaining > 0) return;
     setError(null);
     setLoading(true);
 
@@ -28,7 +43,12 @@ export default function Login() {
       const invitation=sessionStorage.getItem('aprueba:group-invitation');
       navigate(data.user.onboardingCompleted === true ? (invitation ? '/grupos?invite='+encodeURIComponent(invitation) : '/') : '/onboarding', { replace: true });
     } catch (err) {
+      if (err.status === 429 && err.retryAfterSeconds > 0) {
+        setNow(Date.now());
+        setCooldown({ email: email.trim().toLowerCase(), until: Date.now() + err.retryAfterSeconds * 1000 });
+      }
       setError(err.message || localize("Credenciales inválidas"));
+
     } finally {
       setLoading(false);
     }
@@ -75,7 +95,7 @@ export default function Login() {
         <p style={{ color: 'var(--muted)', fontSize: '13px', marginTop: '4px', marginBottom: '20px' }}> {localize("Continúa con tu racha de preparación PAES 2026.")} </p>
 
         {error && (
-          <div style={{
+          <div role="alert" style={{
             marginBottom: '16px',
             padding: '12px',
             borderRadius: '8px',
@@ -84,7 +104,7 @@ export default function Login() {
             fontSize: '13px',
             fontWeight: 600
           }}>
-            {error}
+            {remaining > 0 ? (lang === 'en' ? 'Too many attempts. Try again in ' : 'Demasiados intentos. Puedes volver a intentarlo en ') + countdown : error}
           </div>
         )}
 
@@ -136,7 +156,7 @@ export default function Login() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || remaining > 0}
             style={{
               marginTop: '10px',
               backgroundColor: 'var(--brand)',
@@ -151,7 +171,7 @@ export default function Login() {
               opacity: loading ? 0.7 : 1
             }}
           >
-            {loading ? localize("Iniciando sesión...") : localize("Iniciar Sesión")}
+            {remaining > 0 ? countdown : loading ? localize("Iniciando sesión...") : localize("Iniciar Sesión")}
           </button>
         </form>
 

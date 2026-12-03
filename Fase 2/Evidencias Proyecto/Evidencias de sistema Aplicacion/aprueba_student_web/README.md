@@ -14,3 +14,8 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+
+## Espera por intentos de acceso
+
+Al fallar cinco veces la contraseña, el inicio de sesión muestra una espera de 30 segundos. Los nuevos fallos aumentan la espera hasta 15 minutos. El servidor conserva el bloqueo aunque se cierre la aplicación. La opción de recuperar contraseña permanece disponible. La política completa y las pruebas se describen en [AUTH_SETUP](../aprueba_api/AUTH_SETUP.md#protección-progresiva-del-inicio-de-sesión).
