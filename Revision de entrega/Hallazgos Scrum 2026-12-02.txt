@@ -1,0 +1,196 @@
+AUDITORÍA DETALLADA SCRUM — APRUEBA
+2 de diciembre de 2026
+
+ALCANCE Y CONSERVACIÓN
+Se inventariaron y leyeron los 31 archivos de Scrum de Drive: documentos de visión, épicas e historias, Product Backlog, planilla de criterios, hoja de ruta y cinco conjuntos de planificación, seguimiento, validación, retrospectiva y burndown.
+Se descargaron copias originales a una carpeta local. Se inspeccionaron tablas Word, celdas, fórmulas, valores guardados, referencias externas y gráficos incluidos en los Excel. También se contrastaron reglas y rutas con el código disponible.
+No se cambiaron Drive ni Git. No se borraron documentos. El CSV adjunto incluye fuente, hash y resultado de cada archivo.
+No se ha certificado aquí toda la maquetación visual de las páginas ni se han reproducido retrospectivamente las pruebas o reuniones declaradas.
+
+RESULTADOS QUE CUADRAN
+- 27 historias únicas en Product Backlog y documento de épicas.
+- 125 Story Points en total.
+- Sprints 1 a 5 con 5, 5, 6, 5 y 6 historias.
+- SP por sprint 16, 26, 26, 28 y 29.
+- Horas estimadas 64, 104, 104, 112 y 116: 500 en total.
+- Horas registradas 60, 106, 98, 104 y 116: 484 en total.
+- Cada suma diaria coincide entre backlog Excel, burndown y tabla de validación correspondiente.
+- Las pilas posteriores a sprints 1, 2, 3 y 4 contienen respectivamente 22, 17, 11 y 6 historias.
+- Los cinco burndown incluyen un gráfico cada uno.
+- No se detectaron valores de error Excel guardados ni vínculos externos en las 12 planillas. Esto no equivale a recalcularlas en Excel.
+
+HALLAZGOS PRIORITARIOS
+
+1. Roadmap de otro proyecto
+Archivo PMOInformatica Plantillas Scrum Hoja de ruta del producto.pptx.
+Conserva “Sistema Web Hotel Veranum”, cliente Empresa hotelera Veranum, Cristian Zavala y Víctor Martínez, además de fechas y funcionalidades de plantilla.
+Es la misma versión binaria que está en Git.
+Preparar una copia adaptada a Aprueba o decidir si se deja como plantilla identificada fuera de las evidencias finales. Conservar el original.
+
+2. Fórmulas de trabajo restante no reflejan la aceptación
+En Plantilla_Burndown_Sprint_1.xlsx G12 termina en 4.
+En Burndown_Sprint_3.xlsx L13 termina en 6.
+En Burndown_Sprint_4.xlsx L12 termina en 8.
+Las tareas están marcadas Terminada/Aceptada. La retrospectiva 4 afirma que el burndown fue completo.
+La fórmula es estimación inicial menos horas consumidas; por tanto terminar antes de lo previsto produce un supuesto saldo pendiente. Es un problema de significado del indicador.
+Los backlogs detallados también tienen residuos BQ por tarea. Sumados dan 5/3/10/8/4 horas según sprint, aunque todas las tareas figuran terminadas. La suma de residuos por tarea y la diferencia global no son equivalentes.
+Recomendación para la futura copia: conservar horas estimadas y consumidas como datos históricos. Registrar trabajo pendiente real o aceptación de tareas como indicador distinto, con una nota metodológica. No alterar horas reales para forzar el gráfico a cero y no reconstruir pendientes diarios que no se registraron.
+
+3. Rutas técnicas que no coinciden con la API entregada
+Perfil: documentos usan PUT /api/v1/users/profile. Código actual expone PUT/PATCH /api/v1/auth/profile y /api/v1/auth/me.
+Práctica: documentos usan GET /api/v1/questions y POST /api/v1/answers. Código actual usa GET /api/v1/practice/next y POST /api/v1/practice/answers.
+Revisión: documentos usan POST /api/v1/question-reviews. Código actual expone POST /api/v1/support/corrections.
+Ranking: documentos usan GET /api/v1/groups/:id/ranking. groupsRoutes.js no expone esa ruta.
+Análisis: contrastar /analytics/weaknesses de los documentos con rutas reales de tutors/skills.
+Si describen contratos planeados, identificarlos como planificación. Si describen lo terminado y aceptado, actualizar la copia a la API vigente.
+
+4. Seguridad de contraseñas
+Backlog y validación Sprint 2 dicen “Cifrar las contraseñas con bcrypt”.
+El código actual delega creación y comprobación de contraseñas en Firebase Authentication (auth.createUser y signInWithPassword).
+En la copia final, describir gestión de credenciales por Firebase Authentication y secretos en variables de entorno. No afirmar implementación propia de bcrypt sin evidencia histórica concreta.
+
+5. Criterios de aceptación más amplios que la aplicación
+En Plantilla_Historias_Usuario.xlsx, hoja Historias de Usuario:
+- J7 y J11: ir a principal después de registro/login. El flujo actual contempla confirmar correo y completar onboarding.
+- J30, HU-E02-01: “dificultad predeterminada” en gratuito. Debe describir mezcla aleatoria de dificultades dentro de la prueba elegida y restricción de selección según la prueba cubierta por la suscripción.
+- J31: continuar una sesión de práctica interrumpida. Separar respuestas ya guardadas de restauración exacta de una sesión pendiente; confirmar el segundo comportamiento.
+- J36, HU-E02-03: historial por sesiones y porcentaje. La aplicación muestra actividad de respuestas individuales. Definir qué evidencia respalda el criterio.
+- J42, HU-E02-05: afirma enviar un mensaje al equipo. El código confirma registro de corrección pendiente; comprobar el canal antes de afirmar notificación externa.
+- J50, HU-E03-02: empate ambiguo. Explicitar devolución de 1 bronce a cada jugador. Victoria: cada uno aporta 1, ganador recibe pozo 2 y ganancia neta +1.
+- J68, HU-E04-03: reactivación de renovación. plansRoutes.js expone creación, consulta y cancelación PayPal, sin ruta de reactivación. Requiere evidencia o ajuste de alcance.
+- J72, HU-E04-04: aclarar dos desbloqueos de +5 con sus campos exactos; no basta “colegio, edad y ubicación”.
+- J78/J79, HU-E05-02: ranking semanal por aciertos. La ruta /ranking no existe; el detalle de grupo utiliza estadísticas acumuladas de práctica de miembros. No declarar cálculo semanal sin implementarlo o demostrarlo.
+Los mismos criterios deben ajustarse también en Documento_Epicas_e_Historias_de_Usuario.docx y en las validaciones afectadas.
+
+6. Aceptación total y limitaciones
+El Product Backlog marca todas las historias Hecho y validaciones registran A.
+Esa aceptación debe contrastarse con los criterios anteriores y con la limitación conocida del recordatorio Android documentada en las pruebas generales.
+La revisión no demuestra que el Product Owner haya validado personalmente todas las tareas. Las letras A son registros documentales.
+
+7. Fechas y versiones
+Validando Sprint 1 mantiene Fecha:[dd/mm/aaa], historial 15/09 y retrospectiva 21/09. Confirmar qué fecha corresponde a inicio, revisión y cierre.
+La retrospectiva Sprint 2 menciona fallos de índices en Firestore real el 30/09; SC-10 y otros documentos ubican migración en 01/10/Sprint 3. Puede existir prueba anticipada, pero debe explicarse si ocurrió.
+Visión y varios documentos dejan fecha de término en guion.
+Documento de épicas sí consigna actualización 25/11. Otros documentos hoy describen funciones finales manteniendo únicamente fechas antiguas.
+Añadir fecha de revisión y explicación de actualizaciones cuando corresponda; conservar las fechas reales de planificación/reunión.
+No convertir un ajuste documental de noviembre/diciembre en evidencia de implementación o prueba realizada en septiembre.
+
+8. Patrocinador
+Aparece “Alloexcentric” repetidamente. Contrastar con Alloxentric y entidad Xentric Chile SpA para uniformar la copia de entrega.
+
+9. Duplicado confirmado
+Documento_Product_Backlog_y_Sprint_Backlog_1.docx y Documento_Sprint_Backlog_1.docx son idénticos byte a byte.
+No demuestra pérdida de información. Evitar mantener dos copias editables divergentes al incorporar a Git. Elegir una ubicación canónica; no se eliminó ninguna.
+
+COMPARACIÓN CON GIT
+Scrum de Git tiene 9 archivos versionados. Drive tiene 31 archivos físicos.
+Ocho de los nueve archivos tienen equivalentes por función en Drive, con nombres distintos y contenido binario diferente. La excepción es la hoja de ruta, que coincide exactamente y sigue como plantilla Veranum.
+Por tanto no basta copiar únicamente nombres inexistentes: se deben revisar los equivalentes y seleccionar versiones.
+Faltan en Git los conjuntos documentales completos de los sprints 2 a 5 y las retrospectivas consultadas.
+El inventario CSV contiene los 31 archivos para preparar la incorporación por sprint.
+La comparación se hizo sin cambios en el repositorio.
+
+ESTRUCTURA PROPUESTA PARA LA FUTURA INCORPORACIÓN
+Mantener la ruta existente de Gestión del proyecto/Scrum.
+Raíz: visión y roles, épicas y criterios de aceptación, Product Backlog y hoja de ruta adaptada.
+Sprint_1 a Sprint_5: backlog Word, backlog Excel, validación, retrospectiva y burndown.
+Resolver ubicación del duplicado de Sprint 1 conservando trazabilidad.
+Los cambios de nombres y estructura son una propuesta para una copia de entrega, no una exigencia adicional del docente.
+
+DETALLE POR ARCHIVO
+
+PMOInformatica_Plantilla_de_Product_Backlog.xlsx
+27 historias, IDs únicos, 125 SP. Distribución 16/26/26/28/29 por sprint. Todas figuran Hecho. Revisar las historias con criterios sin respaldo funcional antes de conservar aceptación completa.
+
+Plantilla_Historias_Usuario.xlsx
+Revisar J7/J11 (registro y login no siempre llevan a principal: hay verificación/onboarding), J30 (gratuito mezcla dificultades), J36 (historial por respuesta frente a sesiones), J42 (registro de revisión frente a notificación al equipo), J50 (devolución explícita de la entrada), J68 (reactivación), J72 (condiciones exactas 10+5+5), J78/J79 (ranking semanal).
+
+Documento_Product_Backlog_y_Sprint_Backlog_1.docx
+Duplicado binario exacto de Documento_Sprint_Backlog_1.docx. Elegir ubicación canónica para la futura entrega. Revisar endpoint de perfil.
+
+Documento_Vision_y_Roles_Scrum.docx
+Roles consistentes. Patrocinador escrito Alloexcentric, debe confirmarse Alloxentric. Término del proyecto aparece como guion. Evitar afirmar eficacia educativa demostrada sin medición con estudiantes.
+
+Documento_Epicas_e_Historias_de_Usuario.docx
+Incluye las mismas 27 historias y una revisión de alcance del 25/11. Repetir aquí los ajustes de criterios de la planilla para evitar divergencias. Corregir las afirmaciones funcionales sin evidencia.
+
+PMOInformatica Plantillas Scrum Hoja de ruta del producto.pptx
+Plantilla sin adaptar: Hotel Veranum, cliente hotelero, Cristian Zavala, Víctor Martínez, dd/mm/aaaa y funcionalidades genéricas. No sirve como evidencia de roadmap Aprueba en su estado actual.
+
+Documento_Sprint_Backlog_1.docx
+Duplicado exacto del documento combinado de raíz. 5 historias, 64 h estimadas. Endpoint /users/profile no coincide con API actual.
+
+PMOInformatica_Plantilla_de_Sprint_1_Backlog.xlsx
+Horas y tareas cuadran con documento de validación. Fórmulas BQ calculan estimado menos consumido y dejan residuos en tareas Terminada. Hoja Sprint Backlog_2 es plantilla adicional visible. No eliminar sin decidir su utilidad.
+
+Plantilla_Burndown_Sprint_1.xlsx
+Cifras diarias coinciden con Excel del sprint. Gráfico descuenta horas consumidas a estimación inicial; no representa reestimación real del trabajo pendiente.
+
+Documento_Validando_Sprint_1.docx
+Registro de horas y pila pendiente coherentes con las historias restantes. Todas las tareas se marcan aceptadas. Contrastar aceptación con criterios reales y corregir coherencia del burndown. Portada conserva dd/mm/aaa; historial dice 15/09 y retrospectiva 21/09. Confirmar fechas, sin inventarlas.
+
+Resumen_Reunion_Retrospectiva_Sprint_1.docx
+Incluye aciertos, errores y acciones de mejora con participantes y fecha. Revisar coherencia cronológica y distinguir hechos registrados de reconstrucciones posteriores.
+
+Resumen_Reunion_Retrospectiva_Sprint_2.docx
+Incluye aciertos, errores y acciones de mejora con participantes y fecha. Revisar coherencia cronológica y distinguir hechos registrados de reconstrucciones posteriores. Menciona prueba en Firestore real el 30/09, mientras otras evidencias ubican la migración en 01/10/Sprint 3. Explicar piloto previo si ocurrió.
+
+Documento_Sprint_Backlog_2.docx
+Revisado; consultar hallazgos generales.
+
+Sprint_Backlog_Sprint_2.xlsx
+Horas y tareas cuadran con documento de validación. Fórmulas BQ calculan estimado menos consumido y dejan residuos en tareas Terminada. Hoja Sprint Backlog_2 es plantilla adicional visible. No eliminar sin decidir su utilidad.
+
+Documento_Validando_Sprint_2.docx
+Registro de horas y pila pendiente coherentes con las historias restantes. Todas las tareas se marcan aceptadas. Contrastar aceptación con criterios reales y corregir coherencia del burndown.
+
+Burndown_Sprint_2.xlsx
+Cifras diarias coinciden con Excel del sprint. Gráfico descuenta horas consumidas a estimación inicial; no representa reestimación real del trabajo pendiente.
+
+Resumen_Reunion_Retrospectiva_Sprint_3.docx
+Incluye aciertos, errores y acciones de mejora con participantes y fecha. Revisar coherencia cronológica y distinguir hechos registrados de reconstrucciones posteriores.
+
+Documento_Sprint_Backlog_3.docx
+Revisado; consultar hallazgos generales.
+
+Sprint_Backlog_Sprint_3.xlsx
+Horas y tareas cuadran con documento de validación. Fórmulas BQ calculan estimado menos consumido y dejan residuos en tareas Terminada. Hoja Sprint Backlog_2 es plantilla adicional visible. No eliminar sin decidir su utilidad.
+
+Documento_Validando_Sprint_3.docx
+Registro de horas y pila pendiente coherentes con las historias restantes. Todas las tareas se marcan aceptadas. Contrastar aceptación con criterios reales y corregir coherencia del burndown.
+
+Burndown_Sprint_3.xlsx
+Cifras diarias coinciden con Excel del sprint. Gráfico descuenta horas consumidas a estimación inicial; no representa reestimación real del trabajo pendiente.
+
+Documento_Sprint_Backlog_4.docx
+Revisado; consultar hallazgos generales.
+
+Sprint_Backlog_Sprint_4.xlsx
+Horas y tareas cuadran con documento de validación. Fórmulas BQ calculan estimado menos consumido y dejan residuos en tareas Terminada. Hoja Sprint Backlog_2 es plantilla adicional visible. No eliminar sin decidir su utilidad.
+
+Resumen_Reunion_Retrospectiva_Sprint_4.docx
+Incluye aciertos, errores y acciones de mejora con participantes y fecha. Revisar coherencia cronológica y distinguir hechos registrados de reconstrucciones posteriores. Declara burndown completo, pero gráfico termina en 8 h.
+
+Burndown_Sprint_4.xlsx
+Cifras diarias coinciden con Excel del sprint. Gráfico descuenta horas consumidas a estimación inicial; no representa reestimación real del trabajo pendiente.
+
+Documento_Validando_Sprint_4.docx
+Registro de horas y pila pendiente coherentes con las historias restantes. Todas las tareas se marcan aceptadas. Contrastar aceptación con criterios reales y corregir coherencia del burndown.
+
+Resumen_Reunion_Retrospectiva_Sprint_5.docx
+Incluye aciertos, errores y acciones de mejora con participantes y fecha. Revisar coherencia cronológica y distinguir hechos registrados de reconstrucciones posteriores. Declara 27 historias aceptadas. Documentar limitación conocida del recordatorio y alcance real de ranking/reactivación.
+
+Documento_Sprint_Backlog_5.docx
+Revisado; consultar hallazgos generales.
+
+Sprint_Backlog_Sprint_5.xlsx
+Horas y tareas cuadran con documento de validación. Fórmulas BQ calculan estimado menos consumido y dejan residuos en tareas Terminada. Hoja Sprint Backlog_2 es plantilla adicional visible. No eliminar sin decidir su utilidad.
+
+Documento_Validando_Sprint_5.docx
+Registro de horas y pila pendiente coherentes con las historias restantes. Todas las tareas se marcan aceptadas. Contrastar aceptación con criterios reales y corregir coherencia del burndown.
+
+Burndown_Sprint_5.xlsx
+Cifras diarias coinciden con Excel del sprint. Gráfico descuenta horas consumidas a estimación inicial; no representa reestimación real del trabajo pendiente.
+
+SIGUIENTE DECISIÓN
+La revisión identifica qué adaptar antes de preparar la copia de Git. No se corrigieron, borraron, confirmaron ni publicaron archivos de Scrum. Las horas históricas, fechas de reuniones y evaluaciones personales requieren respaldo del equipo; no deben fabricarse.
