@@ -1,3 +1,4 @@
+import FlashNotice from '../components/FlashNotice';
 import ApruebaIcon from '../components/ApruebaIcon';
 import SectionHeader from '../components/SectionHeader';
 import {uiText} from '../i18n/uiText';
@@ -53,7 +54,7 @@ export default function Medals() {
       setPending(null); sessionStorage.removeItem(pendingKey); setConfirmation(null);
       setSummary(prev=>({...prev,medals:response.data.medals}));
       updateUserState({uid,medals:response.data.medals});
-      setMessage(request.kind==='exchange' ? tr(`Canje registrado: 1 medalla de ${label(response.data.upgradedTier)}.`,`Exchange recorded: 1 ${label(response.data.upgradedTier)} medal.`) : tr('Solicitud registrada. La entrega del beneficio está pendiente de coordinación con el patrocinador.','Request recorded. Fulfillment is awaiting coordination with the sponsor.'));
+      setMessage({kind:request.kind,tier:response.data.upgradedTier});
       await load();
     } catch(e) {
       if (current===generation.current) {
@@ -69,7 +70,7 @@ export default function Medals() {
     <SectionHeader icon="medal" title={t.medals.title}>{tr('Obtienes una medalla de bronce por cada primera respuesta correcta. Convierte 5 medallas en 1 del siguiente nivel.','Earn one bronze medal for each first correct answer. Exchange five medals for one of the next tier.')}</SectionHeader>
     {error && <p role="alert">{uiText(lang,error)}</p>}
     <button disabled={busy} onClick={load}>{tr('Actualizar saldos y catálogo','Refresh balances and catalog')}</button>
-    {message && <p role="status">{uiText(lang,message)}</p>}
+    {message && (typeof message === 'string' ? <p role="alert">{uiText(lang,message)}</p> : <FlashNotice closeLabel={tr('Cerrar aviso','Dismiss notice')}>{message.kind==='exchange' ? tr(`Canje registrado: 1 medalla de ${label(message.tier)}.`,`Exchange recorded: 1 ${label(message.tier)} medal.`) : tr('Solicitud registrada. La entrega del beneficio está pendiente de coordinación con el patrocinador.','Request recorded. Fulfillment is awaiting coordination with the sponsor.')}</FlashNotice>)}
     {!summary && !error && <ContentSkeleton kind="medals" />}
     {summary && <>
       <div className="medals-balances">{TIERS.map(([tier,name])=><div key={tier} className={`medal-card medal-card--${tier}`}><MedalIcon tier={tier} /><span className="medal-name">{name}</span><strong>{summary.medals[tier]}</strong><span className="medal-caption">{summary.medals[tier]===1?tr('medalla','medal'):tr('medallas','medals')}</span></div>)}</div>

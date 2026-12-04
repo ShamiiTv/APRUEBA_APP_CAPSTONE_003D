@@ -682,7 +682,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen>
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: i == me
-                        ? const Color(0xFFAB82EE)
+                        ? (m['selectedOption'] != null ? (m['answerCorrect'] == true ? const Color(0xFF159766) : const Color(0xFFE05B67)) : const Color(0xFFAB82EE))
                         : WfColors.of(context).line,
                   ),
                 ),
@@ -766,6 +766,16 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen>
         if (q == null)
           title(t('Prepárate…', 'Get ready…'))
         else ...[
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            child: Text(
+              m['selectedOption'] != null ? t('Respuesta enviada y bloqueada', 'Answer sent and locked') :
+              players[1 - me]['answered'] == true ? t('Tu rival ya envió su respuesta', 'Your opponent has submitted their answer') :
+              t('Confirma tu respuesta para enviarla', 'Confirm to submit your answer'),
+              key: ValueKey('${m['round']}-${m['selectedOption']}-${players[1-me]['answered']}'),
+            ),
+          ),
+          const SizedBox(height: 16),
           title(q['statement']),
           for (final o in q['options'])
             Padding(
@@ -782,7 +792,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen>
                     padding: const EdgeInsets.all(18),
                     side: BorderSide(
                       color: (m['selectedOption'] ?? choice) == o['id']
-                          ? const Color(0xFFAB82EE)
+                          ? (m['selectedOption'] != null ? (m['answerCorrect'] == true ? const Color(0xFF159766) : const Color(0xFFE05B67)) : const Color(0xFFAB82EE))
                           : WfColors.of(context).line,
                       width: (m['selectedOption'] ?? choice) == o['id'] ? 2 : 1,
                     ),
@@ -842,7 +852,13 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen>
               for (final item in m['review'])
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Column(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: (item['selectedOption'] == item['correctAnswer'] ? const Color(0xFF159766) : const Color(0xFFE05B67)).withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: item['selectedOption'] == item['correctAnswer'] ? const Color(0xFF159766) : const Color(0xFFE05B67), width: 2),
+                    ),
+                    child: Padding(padding: const EdgeInsets.all(16), child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
@@ -859,7 +875,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen>
                       for (final step in item['explanation']['steps'] ?? [])
                         paragraph(step),
                     ],
-                  ),
+                  ))),
                 ),
             ],
           ),

@@ -6,11 +6,10 @@ class ThemePreferenceStore {
   static const _storage = FlutterSecureStorage();
   static Future<ThemeMode> read() async {
     try {
-      return await _storage.read(key: 'aprueba_theme') == 'dark'
-          ? ThemeMode.dark
-          : ThemeMode.light;
+      final value = await _storage.read(key: 'aprueba_theme');
+      return value == 'dark' ? ThemeMode.dark : value == 'light' ? ThemeMode.light : ThemeMode.system;
     } catch (_) {
-      return ThemeMode.light;
+      return ThemeMode.system;
     }
   }
 
@@ -18,7 +17,7 @@ class ThemePreferenceStore {
     try {
       await _storage.write(
         key: 'aprueba_theme',
-        value: mode == ThemeMode.dark ? 'dark' : 'light',
+        value: mode == ThemeMode.system ? 'system' : mode == ThemeMode.dark ? 'dark' : 'light',
       );
     } catch (_) {
       /* La preferencia remota sigue siendo válida si falla la caché local. */

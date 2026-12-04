@@ -4,7 +4,19 @@ import { ThemeContext } from './themeContext';
 import {paintTheme} from './themeMotion';
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
+  const [preference, setPreference] = useState(() => localStorage.getItem('themePreference') || 'system');
+  const [systemDark, setSystemDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches);
+  const theme = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
+  const setTheme = useCallback(value => {
+    setPreference(value);
+    localStorage.setItem('themePreference', value);
+  }, []);
+  useEffect(() => {
+    const media = matchMedia('(prefers-color-scheme: dark)');
+    const update = event => setSystemDark(event.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
   const [lang, setLang] = useState(() => localStorage.getItem('lang') === 'en' ? 'en' : 'es');
   const animateRef=useRef(false),profileLoaded=useRef(false),originRef=useRef(null);
   const prepareThemeChange=event=>{
@@ -12,10 +24,10 @@ export function ThemeProvider({ children }) {
     originRef.current=rect?{x:rect.left+rect.width/2,y:rect.top+rect.height/2}:null;
   };
   const applyPreferences = useCallback(profile => {
-    if (['light','dark'].includes(profile.theme)){animateRef.current=profileLoaded.current;setTheme(profile.theme);}
+    if (localStorage.getItem('themePreference') && localStorage.getItem('themePreference') !== 'system' && ['light','dark'].includes(profile.theme)){animateRef.current=profileLoaded.current;setTheme(profile.theme);}
     profileLoaded.current=true;
     if (['es','en'].includes(profile.locale)) setLang(profile.locale);
-  },[]);
+  },[setTheme]);
 
   useLayoutEffect(() => {
     paintTheme(theme,{animate:animateRef.current,origin:originRef.current});
@@ -29,7 +41,7 @@ export function ThemeProvider({ children }) {
 
   const toggleTheme = event => {
     prepareThemeChange(event);animateRef.current=true;
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setTheme(theme === 'light' ? 'dark' : 'light');
   };
 
   const t = translations[lang] || translations.es;

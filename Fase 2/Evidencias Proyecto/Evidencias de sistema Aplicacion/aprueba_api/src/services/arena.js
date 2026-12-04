@@ -108,6 +108,7 @@ export function publicMatch(m, uid, now = Date.now()) {
       options: q.options
     } : null,
     selectedOption: m.answers?.[m.round]?.[me]?.option || null,
+    answerCorrect: m.answers?.[m.round]?.[me] ? m.answers[m.round][me].option === q?.correctAnswer : null,
     ...(finished ? {
       scores: m.scores,
       deltas: m.deltas,

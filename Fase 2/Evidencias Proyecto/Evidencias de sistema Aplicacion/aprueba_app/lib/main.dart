@@ -50,7 +50,7 @@ class ApruebaApp extends ConsumerWidget {
       // El modo oscuro también se recuerda entre sesiones.
       final wanted = p.theme == 'dark' ? ThemeMode.dark : ThemeMode.light;
       if (wanted != ref.read(themeModeProvider)) {
-        ref.read(themeModeProvider.notifier).applySaved(wanted);
+        // El tema del dispositivo o la elección local controla la apariencia.
       }
       // Recordatorio diario del celular (Android).
       ReminderService.sync(

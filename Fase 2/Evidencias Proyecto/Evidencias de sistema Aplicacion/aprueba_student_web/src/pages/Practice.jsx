@@ -7,6 +7,40 @@ import { useAuth } from '../auth/useAuth';
 import { useTheme } from '../context/useTheme';
 import './Practice.css';
 
+function CorrectionForm({questionId, lang}) {
+  const [state, setState] = useState('idle');
+  const [error, setError] = useState('');
+  const en = lang === 'en';
+  async function submit(event) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setState('sending');
+    setError('');
+    try {
+      await apiFetch('/support/corrections', {method: 'POST', body: JSON.stringify({
+        questionId, reason: form.get('reason'), comment: form.get('comment').trim()
+      })});
+      setState('sent');
+    } catch (cause) { setError(cause.message); setState('idle'); }
+  }
+  return <details className="practice-details">
+    <summary>{en ? 'Request a review' : 'Solicitar revisión'}</summary>
+    {state === 'sent' ? <p role="status">{en ? 'Review request received.' : 'Solicitud de revisión recibida.'}</p> :
+      <form className="practice-review" onSubmit={submit}>
+        <label>{en ? 'Reason' : 'Motivo'}<select name="reason">
+          <option value="wrong_answer">{en ? 'Incorrect answer key' : 'Respuesta correcta en duda'}</option>
+          <option value="ambiguous">{en ? 'Ambiguous question' : 'Pregunta ambigua'}</option>
+          <option value="bad_explanation">{en ? 'Unclear explanation' : 'Explicación poco clara'}</option>
+          <option value="typo">{en ? 'Typo' : 'Error de redacción'}</option>
+          <option value="other">{en ? 'Other' : 'Otro motivo'}</option>
+        </select></label>
+        <label>{en ? 'Comment (optional)' : 'Comentario (opcional)'}<textarea name="comment" maxLength={2000}/></label>
+        {error && <p role="alert">{error}</p>}
+        <button className="similar-action" disabled={state === 'sending'}>{en ? 'Send request' : 'Enviar solicitud'}</button>
+      </form>}
+  </details>;
+}
+
 export default function Practice() {
   const { user, updateUserState } = useAuth();
   const { t,lang } = useTheme();
@@ -225,6 +259,7 @@ export default function Practice() {
           }}>
             {limit===10 ? (lang==='en'?'Add your school and age to unlock 5 more questions today.':'Agrega tu colegio y edad para responder 5 preguntas más hoy.') : limit===15 ? (lang==='en'?'Add your region, commune and street address for 5 more questions.':'Agrega región, comuna y calle con número para responder 5 preguntas más hoy.') : (lang==='en'?'Your daily quota renews at midnight in Chile.':'Tu cuota se renueva a medianoche, hora de Chile.')}
           </p>
+          <div className="quota-actions">
           {limit<20 && <button className="ui-button" onClick={()=>navigate('/ajustes#'+(limit===10?'school':'address'))}>{lang==='en'?'Complete my details':'Completar mis datos'}</button>}
           <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
             <button
@@ -247,6 +282,7 @@ export default function Practice() {
             >
               {t.practice.viewPlans}
             </button>
+          </div>
           </div>
         </div>
       ) : loading ? (
@@ -293,13 +329,10 @@ export default function Practice() {
               {question.axis || 'PAES'}
             </span>
 
-            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--gold-ink)' }}>
-              {t.practice.rewardNotice}
-            </span>
+            <span className={'practice-tier '+question.difficulty}>{({d1:lang==='en'?'Basic question':'Pregunta básica',d2:lang==='en'?'Intermediate question':'Pregunta intermedia',d3:lang==='en'?'Advanced question':'Pregunta avanzada'})[question.difficulty]}</span>
           </div>
 
           {/* Enunciado */}
-          <span className={'practice-tier '+question.difficulty}>{({d1:lang==='en'?'Basic question':'Pregunta básica',d2:lang==='en'?'Intermediate question':'Pregunta intermedia',d3:lang==='en'?'Advanced question':'Pregunta avanzada'})[question.difficulty]}</span>
           {earned > 0 && <span className="practice-reward" role="status"><ApruebaIcon name="medal" /> +{earned} {lang==='en'?'bronze medal':'medalla de bronce'}</span>}
           <div className="question-statement-space" style={{
             fontSize: '16px',
@@ -360,7 +393,7 @@ export default function Practice() {
                     fontSize: '13px',
                     flexShrink: 0
                   }}>
-                    {opt.id}
+                    {opt.label || opt.id}
                   </span>
                   <span style={{ fontSize: '14px', color: 'var(--ink)', fontWeight: 500,whiteSpace:'pre-wrap',overflowWrap:'anywhere' }}>
                     {opt.text}
@@ -387,7 +420,8 @@ export default function Practice() {
               }}>
                 {result.alreadyAnswered ? (lang==='en'?'This question was already answered; this is your first attempt.':'Esta pregunta ya estaba respondida; se muestra tu intento anterior.') : result.isCorrect ? t.practice.correctFeedback : t.practice.incorrectFeedback}
               </div>
-              <p style={{ fontSize: '13px', color: 'var(--ink)', lineHeight: 1.5, margin: '0 0 10px 0' }}>
+              <details key={question.id} className="practice-details"><summary>{lang === 'en' ? 'View detailed explanation' : 'Ver explicación detallada'}</summary>
+              <p style={{ fontSize: '14px', color: 'var(--ink)', lineHeight: 1.6 }}>
                 {result.explanation}
               </p>
               {result.keyConcept && (
@@ -402,6 +436,8 @@ export default function Practice() {
                   <strong>{t.practice.skillKey}</strong> {result.keyConcept}
                 </div>
               )}
+              </details>
+              <CorrectionForm key={question.id} questionId={question.id} lang={lang} />
             </div>
           )}
 

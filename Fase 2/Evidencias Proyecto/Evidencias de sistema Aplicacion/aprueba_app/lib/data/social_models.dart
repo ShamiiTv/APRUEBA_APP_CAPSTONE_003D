@@ -210,6 +210,7 @@ class GiftsState {
 // ───────── Comunidad ─────────
 
 class PostComment {
+  final bool canManage;
   final String id;
   final String authorName;
   final Color authorColor;
@@ -218,6 +219,7 @@ class PostComment {
   final DateTime? createdAt;
 
   const PostComment({
+    this.canManage = false,
     required this.id,
     required this.authorName,
     required this.authorColor,
@@ -231,6 +233,7 @@ class PostComment {
         ? Map<String, dynamic>.from(j['author'] as Map)
         : <String, dynamic>{};
     return PostComment(
+      canManage: j['canManage'] == true,
       id: (j['id'] ?? '').toString(),
       authorName: (a['name'] ?? 'Estudiante').toString(),
       authorColor: colorFromHex(a['avatarColor']?.toString()),

@@ -256,7 +256,7 @@ class PracticeRepository {
   }) async {
     try {
       final res = await ApiClient.dio.post(
-        '/corrections',
+        '/support/corrections',
         data: {
           'questionId': questionId,
           'reason': reason,
@@ -279,7 +279,7 @@ class PracticeRepository {
 
   Future<List<CorrectionItem>> listCorrections() async {
     try {
-      final res = await ApiClient.dio.get('/corrections');
+      final res = await ApiClient.dio.get('/support/corrections');
       return [
         for (final c in (res.data['data'] as List?) ?? const [])
           CorrectionItem.fromJson(Map<String, dynamic>.from(c as Map)),

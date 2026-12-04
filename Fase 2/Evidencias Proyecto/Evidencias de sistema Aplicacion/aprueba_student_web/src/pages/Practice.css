@@ -17,3 +17,12 @@
 .training-page .similar-action:hover{border-color:#8760cd}.training-page button:focus-visible{outline:3px solid var(--brand-ink);outline-offset:3px}
 
 .practice-tier,.practice-reward{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .75rem;border-radius:1rem;font-weight:700}.practice-tier.d1{background:#d1fae5;color:#065f46}.practice-tier.d2{background:#fef3c7;color:#78350f}.practice-tier.d3{background:#fee2e2;color:#991b1b}.practice-reward{background:#ffedd5;color:#7c2d12;margin:.4rem}
+
+.practice-tier { margin:0;font-size:12px;padding:5px 10px;line-height:1.3; }
+.practice-details summary { cursor: pointer; font-weight: 700; padding-block: .45rem; }
+
+.practice-review,.practice-review label { display:grid; gap:.5rem; }
+.practice-review { padding:1rem 0; max-width:38rem; }
+.practice-review button { justify-self:start; }
+
+.quota-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:14px;margin:24px 0 12px}.quota-actions button{margin:0!important}.practice-reward{position:fixed;inset-inline-end:24px;inset-block-end:28px;z-index:1200;padding:12px 18px;border:1px solid #d6a34f;box-shadow:0 10px 30px #0002;font-size:14px;animation:medal-notice-in .2s ease-out}.question-statement-space{margin-top:18px}@keyframes medal-notice-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(max-width:600px){.practice-reward{inset-inline-end:16px;inset-block-end:88px;max-width:calc(100vw - 64px)}.quota-actions{align-items:stretch}.quota-actions button{flex:1 1 220px}}@media(prefers-reduced-motion:reduce){.practice-reward{animation:none}}

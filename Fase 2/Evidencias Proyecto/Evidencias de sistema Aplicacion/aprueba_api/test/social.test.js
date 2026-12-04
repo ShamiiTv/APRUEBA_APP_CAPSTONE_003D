@@ -40,3 +40,30 @@ test('deleted authors never expose legacy text or attached questions',async()=>{
  const kept=postView({id:'other',data:()=>({...legacy,authorUid:'other',author:{name:'Other'},question:null})});
  assert.equal(kept.text,'Private legacy content');assert.equal(kept.contentDeleted,false);
 });
+
+test('comment edits preserve counts and only the author can remove the comment once', async t => {
+  const {changeComment} = await import('../src/controllers/postsController.js');
+  const {db} = await import('../src/config/firebase.js');
+  const documents = new Map([
+    ['posts/p', {visibility: 'public', commentCount: 1}],
+    ['posts/p/comments/c', {text: 'Inicial', authorUid: 'owner'}],
+  ]);
+  t.mock.method(db, 'runTransaction', callback => callback({
+    get: async ref => ({exists: documents.has(ref.path), data: () => documents.get(ref.path)}),
+    update: (ref, patch) => Object.assign(documents.get(ref.path), patch),
+    delete: ref => documents.delete(ref.path),
+  }));
+  async function call(method, uid) {
+    const response = {status(code) { this.code = code; return this; }, json(payload) { this.payload = payload; }};
+    await changeComment({method, user: {sub: uid}, params: {id:'p', commentId:'c'}, body:{text:'Actualizado'}}, response);
+    return response.code;
+  }
+  assert.equal(await call('PATCH','other'), 403);
+  assert.equal(await call('DELETE','other'), 403);
+  assert.equal(await call('PATCH','owner'), 200);
+  assert.equal(documents.get('posts/p/comments/c').text, 'Actualizado');
+  assert.equal(documents.get('posts/p').commentCount, 1);
+  assert.equal(await call('DELETE','owner'), 200);
+  assert.equal(await call('DELETE','owner'), 404);
+  assert.equal(documents.get('posts/p').commentCount, 0);
+});

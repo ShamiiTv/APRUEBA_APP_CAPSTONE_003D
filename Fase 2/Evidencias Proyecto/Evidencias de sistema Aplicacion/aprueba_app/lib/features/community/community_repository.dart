@@ -130,6 +130,17 @@ class CommunityRepository {
     }
   }
 
+  Future<int> changeComment(String postId, String id, String? text) async {
+    final url = '/posts/$postId/comments/$id';
+    try {
+      final response = text == null ? await ApiClient.dio.delete(url)
+          : await ApiClient.dio.patch(url, data: {'text': text});
+      return response.data['data']['commentCount'] as int;
+    } on DioException catch (e) {
+      throw apiFailureFrom(e, 'No se pudo actualizar el comentario.');
+    }
+  }
+
   Future<List<PostComment>> fetchComments(String postId) async {
     try {
       final res = await ApiClient.dio.get('/posts/$postId/comments');

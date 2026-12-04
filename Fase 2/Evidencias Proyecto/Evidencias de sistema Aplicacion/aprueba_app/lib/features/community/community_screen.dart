@@ -138,17 +138,23 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     }
   }
 
+  final _liking = <String>{};
+
   Future<void> _like(Post p) async {
+    if (!_liking.add(p.id)) return;
     try {
       final r = await ref
           .read(communityRepositoryProvider)
           .toggleLike(p.id, liked: !p.userLiked);
+      if (!mounted) return;
       _replace(
         p.id,
         (x) => x.copyWith(userLiked: r.liked, likeCount: r.likeCount),
       );
     } on ApiFailure catch (e) {
-      _snack(e.message);
+      if (mounted) _snack(e.message);
+    } finally {
+      _liking.remove(p.id);
     }
   }
 
@@ -372,7 +378,7 @@ class _PostCard extends StatelessWidget {
                         horizontal: 2,
                       ),
                       child: Text(
-                        '${tr(context,'Me gusta','Like')} · ${p.likeCount}',
+                        '${(p.userLiked ? tr(context,'Quitar Me gusta','Unlike') : tr(context,'Me gusta','Like'))} · ${p.likeCount}',
                         style: GoogleFonts.inter(
                           fontSize: 12,
                           fontWeight: p.userLiked

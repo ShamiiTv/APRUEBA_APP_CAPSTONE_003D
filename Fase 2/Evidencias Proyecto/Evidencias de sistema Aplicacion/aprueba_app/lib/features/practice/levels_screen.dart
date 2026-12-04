@@ -54,6 +54,7 @@ class _LevelsState extends ConsumerState<LevelsScreen> {
             'Choose a level for subjects with unlimited access. Other subjects mix all three levels.',
           ),
         ),
+        const SizedBox(height: 16),
         DropdownButtonFormField<String>(
           decoration: InputDecoration(labelText: tr(context, 'Prueba', 'Test')),
           initialValue: test,
@@ -98,6 +99,7 @@ class _LevelsState extends ConsumerState<LevelsScreen> {
               children: [
                 for (final level in snapshot.data!)
                   Card(
+                    margin: const EdgeInsets.only(top: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
                       side: BorderSide(color: WfColors.of(context).line),

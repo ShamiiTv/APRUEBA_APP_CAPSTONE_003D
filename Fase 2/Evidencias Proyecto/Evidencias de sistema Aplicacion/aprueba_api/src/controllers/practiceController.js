@@ -1,7 +1,7 @@
 import { loadAnswerHistory } from '../services/answerHistory.js';
 import { loadSharedBank } from '../services/sharedBank.js';
 import { db } from '../config/firebase.js';
-import { canPractice, contentId, optionsOf, normalize } from '../services/questionBank.js';
+import { canPractice, contentId, optionsOf, normalize, presentedOptions } from '../services/questionBank.js';
 import { dailyQuota, dailyActivity, answeredContents } from '../services/practice.js';
 import { studyActivity } from '../services/progress.js';
 import { difficultyLevels } from '../services/difficultyLevels.js';
@@ -74,7 +74,7 @@ export async function getNextQuestion(req, res) {
     }
     const publicQuestion = chosen ? {
       id: chosen.doc.id, testId, difficulty: chosen.question.difficulty, axis: chosen.question.axis,
-      statement: chosen.question.statement, options: optionsOf(chosen.question),
+      statement: chosen.question.statement, options: presentedOptions(chosen.question, uid),
     } : null;
     return res.json({
       data: { question: publicQuestion, levels, allCompleted: total > 0 && unanswered === 0, noQuestions: total === 0, user: state.user },

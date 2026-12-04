@@ -470,7 +470,11 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: switch(q.difficulty) { 'd1' => const Color(0xffd1fae5), 'd3' => const Color(0xfffee2e2), _ => const Color(0xfffef3c7) },
+              color: switch (q.difficulty) {
+                'd1' => const Color(0xffd1fae5),
+                'd3' => const Color(0xfffee2e2),
+                _ => const Color(0xfffef3c7),
+              },
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -584,7 +588,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                   border: Border.all(color: circleBorder, width: 1.5),
                 ),
                 child: Text(
-                  opt.id,
+                  opt.label ?? opt.id,
                   style: GoogleFonts.montserrat(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -617,7 +621,15 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
       children: [
         Center(
-          child: Icon(ok ? ApruebaSymbols.check : ApruebaSymbols.cross, size: 42),
+          child: CircleAvatar(
+            backgroundColor: tone.withValues(alpha: .12),
+            radius: 28,
+            child: Icon(
+              ok ? ApruebaSymbols.check : ApruebaSymbols.cross,
+              size: 30,
+              color: tone,
+            ),
+          ),
         ),
         const SizedBox(height: 6),
         Center(
@@ -648,40 +660,6 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
             ),
           ),
         ),
-        if (ok && r.bronzeEarned > 0) ...[
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: AppColors.bronze.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.bronze),
-            ),
-            child: Row(
-              children: [
-                const MedalCoin(tier: 'bronze', size: 28),
-                const SizedBox(width: 9),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '+${r.bronzeEarned} ${tierName(context, 'bronze')}',
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: c.ink,
-                      ),
-                    ),
-                    Text(
-                      tr(context, 'Respuesta correcta', 'Correct answer'),
-                      style: GoogleFonts.inter(fontSize: 10, color: c.ink),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
         const SizedBox(height: 8),
         Container(
           width: double.infinity,

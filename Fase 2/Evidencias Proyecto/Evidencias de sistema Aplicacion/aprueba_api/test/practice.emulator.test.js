@@ -104,7 +104,7 @@ test('pagination finds unanswered item beyond 100 and hides answer/explanation',
 });
 
 test('empty subject and unsupported difficulty do not pretend bank completion', async () => {
-  const uid = await student();
+  const uid = await student({unlimited:true});
   const next = await request(uid, '/next?testId=hist');
   assert.equal(next.data.noQuestions, true);
   assert.equal(next.data.allCompleted, false);
@@ -168,7 +168,7 @@ test('study plan persists only personal preferences and completes from saved pra
 
 test('seeding actual bank twice is idempotent and preserves stats and medal balances', async () => {
   const initial = await seedQuestions();
-  assert.equal(initial.published, 1360);
+  assert.equal(initial.published, 1420);
   const all = await db.collection('questions').where('testId', '==', 'm1').get();
   const first = all.docs.find(doc => doc.data().status === 'published');
   await first.ref.update({ 'stats.timesAnswered': 99, flagCount: 5 });
@@ -187,4 +187,22 @@ test('seeding actual bank twice is idempotent and preserves stats and medal bala
   const included = await request(uid, '/answer', { questionId: supplementary.id, selectedOption: 'A' });
   assert.equal(included.status, 200);
   assert.equal((await request(uid, '/answer', { questionId: supplementary.id, selectedOption: 'A' })).data.alreadyAnswered, true);
+});
+
+test('displayed letters preserve grading and retries award only one medal', async () => {
+  const uid = await student();
+  const next = await request(uid, '/next?testId=m2');
+  assert.equal(next.status, 200);
+  const question = next.data.question;
+  assert.deepEqual(question.options.map(option => option.label), 'ABCDE'.slice(0, question.options.length).split(''));
+  const stored = (await db.collection('questions').doc(question.id).get()).data();
+  const correct = question.options.find(option => option.id === stored.correctAnswer);
+  assert.ok(correct);
+  const payload = {questionId:question.id, selectedOption:correct.id};
+  const result = await request(uid, '/answer', payload);
+  assert.equal(result.data.isCorrect, true);
+  assert.equal(result.data.bronzeEarned, 1);
+  const duplicate = await request(uid, '/answer', payload);
+  assert.equal(duplicate.data.bronzeEarned, 0);
+  assert.equal(duplicate.data.correctAnswer, correct.id);
 });

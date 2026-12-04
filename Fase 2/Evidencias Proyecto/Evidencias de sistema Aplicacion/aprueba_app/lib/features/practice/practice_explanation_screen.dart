@@ -193,14 +193,6 @@ class _PracticeExplanationScreenState
                   tint: c.success.withValues(alpha: 0.08),
                   border: c.success,
                 ),
-              if (d.keyConcept.isNotEmpty)
-                _card(
-                  c,
-                  tr(context, 'Concepto clave', 'Key concept'),
-                  d.keyConcept,
-                  tint: c.brand.withValues(alpha: 0.07),
-                  border: c.brand,
-                ),
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: () => context.go(
@@ -256,16 +248,12 @@ class _PracticeExplanationScreenState
                 ),
               ),
               const SizedBox(height: 16),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: c.brand,
-                  side: BorderSide(color: c.brand, width: 1.5),
+              if (d.keyConcept.isNotEmpty)
+                ExpansionTile(
+                  title: Text(tr(context, '¿Qué necesito saber para esto?', 'What do I need to know for this?')),
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  children: [Text(d.keyConcept)],
                 ),
-                onPressed: () => context.push('/practice/skill', extra: args),
-                child: Text(
-                  tr(context, '¿Qué necesito saber para esto?', 'What do I need to know for this?'),
-                ),
-              ),
               const SizedBox(height: 8),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(

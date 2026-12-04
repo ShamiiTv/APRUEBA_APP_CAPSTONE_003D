@@ -29,6 +29,14 @@ class TokenStorage {
             await _storage.read(key: _accessKey) != null)
       : (await read())?.isNotEmpty == true;
   static Future<String?> readRefresh() => _storage.read(key: _refreshKey);
+  static Future<void> forgetWebSession() async {
+    revision++;
+    _webAccess = null;
+    for (final key in [_sessionKey, _accessKey, _refreshKey]) {
+      await _storage.delete(key: key);
+    }
+  }
+
   static Future<void> clear() async {
     revision++;
     _webAccess = null;

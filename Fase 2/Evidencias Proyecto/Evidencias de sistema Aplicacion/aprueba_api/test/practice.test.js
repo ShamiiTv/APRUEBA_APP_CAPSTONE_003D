@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { contentId, validQuestion, canPractice, formatQuestion } from '../src/services/questionBank.js';
+import { contentId, validQuestion, canPractice, formatQuestion, presentedOptions } from '../src/services/questionBank.js';
 import { practiceDate, dailyQuota, dailyActivity, answeredContents } from '../src/services/practice.js';
 import { readBank } from '../src/data/seedData.js';
 
@@ -75,4 +75,25 @@ test('legacy random IDs still exclude their canonical content', async () => {
   const known = await answeredContents(history, async ids => { assert.deepEqual(ids, ['old-random-id']); return [{ exists: true, data: () => q }]; });
   assert.equal(known.get(contentId(q)).selectedOption, previous.selectedOption);
   assert.equal(known.get(contentId(q)).selectedText, '2');
+});
+
+test('practice options keep grading identities while spreading visible correct-answer positions', () => {
+  const positions = new Set();
+  for (let index = 0; index < 200; index++) {
+    const presented = presentedOptions(q, `student-${index}`);
+    assert.deepEqual(presented, presentedOptions(q, `student-${index}`));
+    assert.deepEqual(presented.map(option => option.label), ['A','B','C','D']);
+    assert.deepEqual(presented.map(option => option.id).sort(), ['A','B','C','D']);
+    assert.equal(presented.find(option => option.id === 'B').text, '2');
+    positions.add(presented.find(option => option.id === q.correctAnswer).label);
+  }
+  assert.equal(positions.size, 4);
+  assert.deepEqual(q.options, ['1','2','3','4']);
+});
+
+test('options referring to other alternatives retain their original ordering', () => {
+  const contextual = {...q, options: ['1', '2', '3', 'Todas las anteriores']};
+  assert.deepEqual(presentedOptions(contextual, 'student').map(option => option.id), ['A','B','C','D']);
+  const letterReference = {...q, explanation: {steps:['La alternativa B es la correcta.']}};
+  assert.deepEqual(presentedOptions(letterReference, 'student').map(option => option.id), ['A','B','C','D']);
 });

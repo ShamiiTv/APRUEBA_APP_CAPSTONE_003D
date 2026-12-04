@@ -9,12 +9,12 @@ import {runInNewContext} from 'node:vm';
 import {skeletonForPath} from '../src/components/routeSkeleton.js';
 const source=readFileSync(new URL('../public/paypal-checkout.js',import.meta.url),'utf8');
 function setup(blocked=false){
- let callback,dispatched=0;
+ const listeners={};let dispatched=0;
  const popup={closed:false,location:{href:''},focus(){},close(){this.closed=true;}};
- const window={open:()=>blocked?null:popup,addEventListener:(name,fn)=>{callback=fn;},dispatchEvent:()=>{dispatched++;}};
+ const window={open:()=>blocked?null:popup,addEventListener:(name,fn)=>{listeners[name]=fn;},dispatchEvent:()=>{dispatched++;}};
  class CustomEvent{constructor(type,options){this.type=type;this.detail=options.detail;}}
  runInNewContext(source,{window,location:{origin:'https://aprueba.example'},screen:{availHeight:900},screenX:0,screenY:0,outerWidth:1280,outerHeight:900,URL,CustomEvent});
- return {window,popup,callback,get dispatched(){return dispatched;}};
+ return {window,popup,callback:listeners.message,storage:listeners.storage,get dispatched(){return dispatched;}};
 }
 test('checkout popup preserves the parent and only navigates to PayPal Sandbox',()=>{
  const env=setup();assert.equal(env.window.apruebaCheckout.prepare(),true);
@@ -42,4 +42,37 @@ test('literal API validation errors have English interface translations',()=>{
  }
  assert.ok(messages.size>90);
  for(const message of messages)assert.notEqual(uiText('en',message),message,'Missing translation: '+message);
+});
+
+test('storage fallback accepts the matching fresh checkout session without trusting payment status',()=>{
+  const env=setup();let opening;
+  env.window.open=url=>{opening=url;return env.popup;};
+  env.window.apruebaCheckout.prepare();
+  const session=new URL(opening,'https://aprueba.example').searchParams.get('session');
+  const send=data=>env.storage({key:'aprueba:checkout-return',newValue:JSON.stringify(data)});
+  send({session:'other-session',at:Date.now()});assert.equal(env.dispatched,0);
+  send({session,at:Date.now()-120000});assert.equal(env.dispatched,0);
+  send({session,at:Date.now()});assert.equal(env.dispatched,1);
+  env.window.apruebaCheckout.close();
+  send({session,at:Date.now()});assert.equal(env.dispatched,1);
+});
+
+test('PayPal return without opener signals the parent and closes instead of navigating inside the popup',()=>{
+  const elements=Object.fromEntries(['return-title','return-message','return-link','return-help'].map(id=>[id,{textContent:'',addEventListener(name,fn){this[name]=fn;}}]));
+  let signal,closed=0,closeLater;
+  const returnSource=readFileSync(new URL('../public/paypal-return.js',import.meta.url),'utf8');
+  runInNewContext(returnSource,{
+    window:{opener:null,name:'',close(){closed++;}},
+    document:{documentElement:{},getElementById:id=>elements[id]},
+    location:{search:'?result=return',origin:'https://aprueba.example'},
+    navigator:{language:'es'},URLSearchParams,
+    localStorage:{getItem:()=>null,setItem:(key,value)=>{signal=JSON.parse(value);}},
+    sessionStorage:{getItem:()=> 'fixture-checkout'},
+    setTimeout:callback=>{closeLater=callback;},Date,
+  });
+  assert.equal(signal.session,'fixture-checkout');
+  assert.equal(elements['return-link'].href,'#');
+  assert.doesNotMatch(elements['return-title'].textContent,/no completado/);
+  closeLater();assert.equal(closed,1);
+  elements['return-link'].click({preventDefault(){}});assert.equal(closed,2);
 });

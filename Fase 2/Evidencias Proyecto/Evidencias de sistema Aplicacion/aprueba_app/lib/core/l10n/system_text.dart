@@ -39,7 +39,6 @@ const _englishSystemText = <String, String>{
       "Verify your email address to continue.",
   "Contactar profesores requiere el plan Todas las pruebas":
       "Contacting tutors requires the Full access plan",
-  "Contador inválido": "Invalid counter",
   "Correo y contraseña requeridos": "Email and password are required",
   "Credenciales inválidas. Si tu cuenta es antigua, usa Recuperar contraseña.":
       "Invalid credentials. For an older account, use password recovery.",
@@ -135,6 +134,10 @@ const _englishSystemText = <String, String>{
   "Prioridad o canal inválido": "Invalid priority or channel",
   "Privacidad inválida": "Invalid privacy setting",
   "Prueba inválida": "Invalid test",
+  "Comentario no encontrado": "Comment not found",
+  "Solo puedes modificar tus comentarios": "You can only change your own comments",
+  "Contador inválido": "Invalid counter",
+  "No se pudieron cargar tus solicitudes": "Could not load your requests",
   "Publicación no encontrada": "Post not found",
   "Puedes regalar como máximo 10 bronces al día":
       "You can give up to 10 bronze medals per day",

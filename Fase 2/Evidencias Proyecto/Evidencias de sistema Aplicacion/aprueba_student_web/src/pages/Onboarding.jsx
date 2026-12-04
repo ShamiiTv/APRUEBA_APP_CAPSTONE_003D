@@ -1,3 +1,4 @@
+import './Onboarding.css';
 import {useTheme} from '../context/useTheme';
 import {uiText} from '../i18n/uiText';
 import { useState } from 'react';
@@ -133,7 +134,7 @@ export default function Onboarding() {
               </div>
 
               <div>
-                <label>{lang==='en'?'Age':'Edad'}<input type="number" min="10" max="99" value={age} onChange={e=>setAge(e.target.value)} /></label>
+                <label className="onboarding-field" htmlFor="onboarding-age">{lang==='en'?'Age':'Edad'}<input id="onboarding-age" type="number" inputMode="numeric" min="10" max="99" placeholder={lang==='en'?'Example: 17':'Ejemplo: 17'} value={age} onChange={e=>setAge(e.target.value)} /></label>
               </div>
             </div>
 

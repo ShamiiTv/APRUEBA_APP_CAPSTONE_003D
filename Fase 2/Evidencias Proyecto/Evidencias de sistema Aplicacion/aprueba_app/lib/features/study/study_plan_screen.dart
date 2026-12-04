@@ -123,6 +123,21 @@ class _StudyPlanState extends ConsumerState<StudyPlanScreen> {
     try {
       await ref.read(studyPlanRepositoryProvider).save(goal, tests.toList());
       await _load();
+      if (mounted && error == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              tr(
+                context,
+                'Tu plan quedó guardado.',
+                'Your study plan was saved.',
+              ),
+            ),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
     } catch (e) {
       if (mounted) {
         setState(
@@ -743,7 +758,7 @@ class _StudyPlanState extends ConsumerState<StudyPlanScreen> {
               FilledButton(
                 onPressed: dirty || saving || !canPractice
                     ? null
-                    : () => context.push('/levels?testId=$id'),
+                    : () => context.push('/practice?testId=$id'),
                 child: Text(
                   '${plan?['remainingGoal'] == 0 ? tr(context, 'Seguir practicando', 'Keep practicing') : tr(context, 'Practicar', 'Practice')} →',
                 ),

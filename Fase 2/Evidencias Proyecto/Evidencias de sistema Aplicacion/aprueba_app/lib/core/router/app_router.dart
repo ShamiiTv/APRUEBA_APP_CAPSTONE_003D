@@ -4,7 +4,8 @@ import '../widgets/private_beta_notice.dart';
 import '../../features/study/study_plan_screen.dart';
 import '../../features/activity/activity_screen.dart';
 import '../../features/practice/levels_screen.dart';
-import '../storage/token_storage.dart';
+import '../network/api_client.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -66,8 +67,6 @@ final appRouter = GoRouter(
     }
     const pending = {
       '/practice/skill': 'Dominio por habilidad',
-      '/practice/correction': 'Recorrección',
-      '/corrections': 'Recorrecciones',
       '/checkout': 'Pagos',
       '/payment-success': 'Pagos',
       '/manage-plan': 'Suscripciones',
@@ -127,8 +126,8 @@ final appRouter = GoRouter(
       path: '/splash',
       builder: (context, state) => const SplashScreen(),
       redirect: (context, state) async {
-        // Sin sesión: se queda en el splash y muestra Comenzar / Ya tengo cuenta.
-        if (!await _hasSession() || !context.mounted) return null;
+        if (!await _hasSession()) return kIsWeb ? '/login' : null;
+        if (!context.mounted) return null;
         try {
           final profile = await ProviderScope.containerOf(
             context,
@@ -356,7 +355,4 @@ final appRouter = GoRouter(
     ),
   ],
 );
-Future<bool> _hasSession() async {
-  final token = (await TokenStorage.hasSession() ? 'session' : null);
-  return token != null && token.isNotEmpty;
-}
+Future<bool> _hasSession() => ApiClient.hasRoutingSession();

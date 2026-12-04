@@ -61,6 +61,34 @@ class _PostCommentsState extends State<PostCommentsSheet> {
     }
   }
 
+  Future<void> _change(PostComment row, bool deleting) async {
+    var draft = row.text;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(deleting ? tr(context, '¿Eliminar comentario?', 'Delete comment?') : tr(context, 'Editar comentario', 'Edit comment')),
+        content: deleting ? null : TextFormField(initialValue: draft, maxLength: 1000, maxLines: 3, onChanged: (v) => draft = v),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(tr(context, 'Cancelar', 'Cancel'))),
+          FilledButton(onPressed: () { if (deleting || draft.trim().isNotEmpty) Navigator.pop(dialog, true); },
+            child: Text(deleting ? tr(context, 'Eliminar', 'Delete') : tr(context, 'Guardar', 'Save'))),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => sending = true);
+    try {
+      final count = await repo.changeComment(widget.postId, row.id, deleting ? null : draft.trim());
+      if (!mounted) return;
+      widget.onCountChanged(count);
+      await _load();
+    } catch (e) {
+      if (mounted) setState(() => error = e.toString());
+    } finally {
+      if (mounted) setState(() => sending = false);
+    }
+  }
+
   Future<void> _send() async {
     if (sending || input.text.trim().isEmpty) return;
     setState(() => sending = true);
@@ -118,6 +146,14 @@ class _PostCommentsState extends State<PostCommentsSheet> {
                     ),
                   for (final row in rows)
                     ListTile(
+                      trailing: row.canManage ? PopupMenuButton<bool>(
+                        enabled: !sending && !loading,
+                        onSelected: (deleting) => _change(row, deleting),
+                        itemBuilder: (_) => [
+                          PopupMenuItem(value: false, child: Text(tr(context, 'Editar', 'Edit'))),
+                          PopupMenuItem(value: true, child: Text(tr(context, 'Eliminar', 'Delete'))),
+                        ],
+                      ) : null,
                       title: Text(systemText(context, row.authorName)),
                       subtitle: Text(
                         row.contentDeleted

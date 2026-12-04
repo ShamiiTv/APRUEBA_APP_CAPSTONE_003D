@@ -101,7 +101,7 @@ export async function getComments(req, res) {
     await db.runTransaction(tx => accessPost(tx, ref, uid));
     const result = await page(ref.collection('comments'), `comments:${id}`, req.query.cursor);
     await db.runTransaction(tx => accessPost(tx, ref, uid));
-    return ok(res, result.docs.map(commentView), { nextCursor: result.nextCursor });
+    return ok(res, result.docs.map(doc => ({ ...commentView(doc), canManage: doc.data().authorUid === uid && !doc.data().contentDeleted })), { nextCursor: result.nextCursor });
   } catch (error) { return fail(res, error); }
 }
 export async function addComment(req, res) {
@@ -119,7 +119,7 @@ export async function addComment(req, res) {
       if (checkOperation(previous, signature)) {
         const existing = await tx.get(ref);
         if (!existing.exists) throw problem('El comentario ya no está disponible', 409);
-        return { comment: commentView(existing), count: post.data().commentCount || 0, replayed: true };
+        return { comment: { ...commentView(existing), canManage: existing.data().authorUid === uid && !existing.data().contentDeleted }, count: post.data().commentCount || 0, replayed: true };
       }
       const count = post.data().commentCount ?? 0;
       if (!Number.isSafeInteger(count) || count < 0 || !Number.isSafeInteger(count + 1)) throw problem('El contador de comentarios es inválido', 409);
@@ -127,8 +127,35 @@ export async function addComment(req, res) {
       tx.set(ref, data);
       tx.update(postRef, { commentCount: count + 1 });
       tx.set(op, { signature, postId: id, commentId: ref.id, createdAt: now });
-      return { comment: { id: ref.id, author: data.author, text: input, createdAt: now.toISOString() }, count: count + 1, replayed: false };
+      return { comment: { canManage: true, id: ref.id, author: data.author, text: input, createdAt: now.toISOString() }, count: count + 1, replayed: false };
     });
     return ok(res, result.comment, { commentCount: result.count, replayed: result.replayed });
+  } catch (error) { return fail(res, error); }
+}
+
+export async function changeComment(req, res) {
+  try {
+    const uid = req.user.sub;
+    const post = db.collection('posts').doc(identifier(req.params.id));
+    const ref = post.collection('comments').doc(identifier(req.params.commentId));
+    const deleting = req.method === 'DELETE';
+    if (!deleting) fields(req.body, ['text']);
+    const replacement = deleting ? null : text(req.body.text, 1000);
+    const count = await db.runTransaction(async tx => {
+      const parent = await accessPost(tx, post, uid);
+      const comment = await tx.get(ref);
+      if (!comment.exists) throw problem('Comentario no encontrado', 404);
+      if (comment.data().authorUid !== uid || comment.data().contentDeleted) throw problem('Solo puedes modificar tus comentarios', 403);
+      const current = parent.data().commentCount ?? 0;
+      if (!deleting) {
+        tx.update(ref, {text: replacement, editedAt: new Date()});
+        return current;
+      }
+      if (!Number.isSafeInteger(current) || current < 1) throw problem('Contador inválido', 409);
+      tx.delete(ref);
+      tx.update(post, {commentCount: current - 1});
+      return current - 1;
+    });
+    return ok(res, {commentCount: count});
   } catch (error) { return fail(res, error); }
 }

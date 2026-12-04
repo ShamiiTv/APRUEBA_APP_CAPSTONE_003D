@@ -1,4 +1,5 @@
 import '../../core/widgets/section_header.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -118,6 +119,7 @@ class _PlansState extends ConsumerState<PlansScreen>
       });
       if (_dialogOpen &&
           nextUser['planStatus'] == 'active' &&
+          subscription?['status'] == 'ACTIVE' &&
           nextUser['paymentMode'] == 'paypal-sandbox' &&
           active) {
         _poll?.cancel();
@@ -147,7 +149,7 @@ class _PlansState extends ConsumerState<PlansScreen>
         _poll?.cancel();
         return;
       }
-      if (++_attempts > 18) {
+      if (++_attempts > 180) {
         _poll?.cancel();
         _phase.value = 'pending';
         return;
@@ -641,7 +643,10 @@ class _PlansState extends ConsumerState<PlansScreen>
             data: (plans) => ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               children: [
-                SectionHeader(tr(context, 'Estudia a tu ritmo', 'Study at your own pace'), Icons.credit_card_rounded),
+                SectionHeader(
+                  tr(context, 'Estudia a tu ritmo', 'Study at your own pace'),
+                  Icons.credit_card_rounded,
+                ),
                 const SizedBox(height: 10),
                 Text(
                   tr(

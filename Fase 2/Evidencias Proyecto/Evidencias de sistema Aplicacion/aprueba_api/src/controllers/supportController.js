@@ -80,6 +80,20 @@ export async function getMyTickets(req, res) {
 }
 
 // Enviar solicitud de recorrección oficial (Capítulo 4: corrections)
+export async function getMyCorrections(req, res) {
+  try {
+    const snapshot = await db.collection('corrections').where('userId', '==', req.user.sub).get();
+    const requests = snapshot.docs.map(doc => {
+      const {questionId, questionStatement, reason, comment, status, rewardGranted, createdAt} = doc.data();
+      return {id: doc.id, questionId, questionStatement, reason, comment, status, rewardGranted: rewardGranted ? {amount: rewardGranted.amount} : null, createdAt: createdAt?.toDate()?.toISOString() || null};
+    });
+    requests.sort((a,b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    return res.success(requests);
+  } catch {
+    return res.fail('No se pudieron cargar tus solicitudes', null, 503);
+  }
+}
+
 export async function submitCorrection(req, res) {
   try {
     const uid = req.user?.sub || req.user?.id;

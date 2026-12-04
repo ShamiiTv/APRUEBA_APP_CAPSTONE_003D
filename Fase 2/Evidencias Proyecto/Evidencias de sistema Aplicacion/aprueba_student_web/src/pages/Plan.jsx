@@ -30,21 +30,27 @@ export default function Plan(){
   let disposed=false,timer,attempts=0,polling=false;
   const poll=async()=>{if(disposed||polling)return;polling=true;try{
     const data=await checkPayment();if(disposed)return;
-    if(data.user.paymentMode==='paypal-sandbox'&&data.user.planStatus==='active'&&subscriptionEnd(data.user)>new Date()){
+    if(data.user.paymentMode==='paypal-sandbox'&&data.user.planStatus==='active'&&data.subscription?.status==='ACTIVE'&&subscriptionEnd(data.user)>new Date()){
       window.apruebaCheckout?.close();setCheckout({phase:'confirmed'});return;
     }
    }catch(err){if(!disposed)setMessage(err.message);}
    polling=false;
-   if(!disposed&&++attempts<18)timer=setTimeout(poll,5000);
+   if(!disposed&&++attempts<180)timer=setTimeout(poll,5000);
    else if(!disposed)setCheckout(value=>({...value,phase:'pending'}));
   };
-  poll();const returned=()=>{clearTimeout(timer);poll();};window.addEventListener('aprueba:checkout-return',returned);
-  return()=>{disposed=true;clearTimeout(timer);window.removeEventListener('aprueba:checkout-return',returned);};
+  poll();const returned=()=>{clearTimeout(timer);poll();};window.addEventListener('aprueba:checkout-return',returned);window.addEventListener('focus',returned);
+  return()=>{disposed=true;clearTimeout(timer);window.removeEventListener('aprueba:checkout-return',returned);window.removeEventListener('focus',returned);};
  },[checkout?.phase,checkPayment]);
+ useEffect(()=>{
+  if(!['waiting','pending'].includes(checkout?.phase))return;
+  if(subscription?.status==='ACTIVE'&&user?.paymentMode==='paypal-sandbox'&&user?.planStatus==='active'&&subscriptionEnd(user)>new Date()){
+    window.apruebaCheckout?.close();setCheckout({phase:'confirmed'});
+  }
+ },[checkout?.phase,subscription?.status,user]);
  const closeCheckout=()=>{window.apruebaCheckout?.close();setCheckout(null);};
  const choose=async planId=>{
   if(busy)return;
-  if(sandbox)window.apruebaCheckout?.prepare();
+  if(sandbox)window.apruebaCheckout?.prepare(lang);
   setCheckout({phase:'opening'});setBusy(true);setMessage('');
   const key=`aprueba:plan-operation:${user.uid}`;
   try{

@@ -1,3 +1,4 @@
+import FlashNotice from '../components/FlashNotice';
 import {useTheme} from '../context/useTheme';
 import {uiText} from '../i18n/uiText';
 import ContentSkeleton from '../components/ContentSkeleton';
@@ -58,7 +59,7 @@ export default function StudyPlan() {
     setSaving(true); setError(''); setMessage('');
     try {
       await apiFetch('/study-plan',{ method:'PUT',body:JSON.stringify({ ...draft,dailyGoal:Number(draft.dailyGoal) }) });
-      setMessage(localize("Tu plan quedó guardado."));
+      setMessage("Tu plan quedó guardado.");
       refresh();
     } catch(err) { setError(err.message); }
     finally { savingRef.current=false; setSaving(false); }
@@ -79,7 +80,7 @@ export default function StudyPlan() {
   const studyDate = plan ? new Intl.DateTimeFormat(lang==='en'?'en-GB':'es-CL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(`${plan.date}T12:00:00Z`)) : '';
   return <div className="home-dashboard study-page">
     <header className="study-heading"><div><span className="study-eyebrow">{t('TU RUTA PAES','YOUR PAES JOURNEY')}</span><h1>{localize('Plan de estudio')}</h1><p>{t('Una meta clara. Un paso más cerca cada día.','A clear goal. One step closer every day.')}</p></div><button className="study-secondary" onClick={refresh} disabled={saving || (!plan && !error)}>{localize('Actualizar progreso')}</button></header>
-    {message && <p className="study-feedback" role="status">{message}</p>}
+    {message && <FlashNotice closeLabel={t("Cerrar aviso","Dismiss notice")}>{localize(message)}</FlashNotice>}
     {error && <div className="home-panel" role="alert"><p>{localize(error)}</p>{!plan && <button onClick={refresh}>{localize('Reintentar')}</button>}</div>}
     {!plan && !error && <ContentSkeleton kind="study-plan" />}
     {plan && draft && <>

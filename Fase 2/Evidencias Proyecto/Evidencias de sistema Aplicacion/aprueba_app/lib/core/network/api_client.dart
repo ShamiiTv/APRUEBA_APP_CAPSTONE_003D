@@ -68,7 +68,22 @@ class ApiClient {
   }
 
   /// Renueva con cookie HttpOnly en web y almacenamiento seguro en Android.
-  static Future<bool> _refresh() async {
+  static Future<bool>? _pendingRefresh;
+
+  static Future<bool> _refresh() => _pendingRefresh ??=
+      _performRefresh().whenComplete(() => _pendingRefresh = null);
+
+  static Future<bool> hasRoutingSession() async {
+    if (!kIsWeb) return TokenStorage.hasSession();
+    if (await TokenStorage.read() != null) return true;
+    try {
+      return await _refresh();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> _performRefresh() async {
     final refresh = await TokenStorage.readRefresh();
     final revision = TokenStorage.revision;
     if (!kIsWeb && (refresh == null || refresh.isEmpty)) return false;
@@ -86,6 +101,12 @@ class ApiClient {
         refresh: t['refreshToken'] as String?,
       );
       return true;
+    } on DioException catch (error) {
+      if (kIsWeb && error.response?.statusCode == 401 &&
+          TokenStorage.revision == revision) {
+        await TokenStorage.forgetWebSession();
+      }
+      return false;
     } catch (_) {
       return false;
     }

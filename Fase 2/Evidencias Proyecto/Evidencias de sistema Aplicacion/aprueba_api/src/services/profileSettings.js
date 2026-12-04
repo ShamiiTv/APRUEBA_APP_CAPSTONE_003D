@@ -33,7 +33,7 @@ export function profilePatch(body) {
     patch[field] = body[field].trim();
   }
   if (patch.name !== undefined) patch.nameLower = patch.name.toLowerCase();
-  for (const [field,values] of [['theme',['light','dark']],['difficulty',['d1','d2','d3']],['practiceFormat',['random']],['targetTestId',TESTS]]) {
+  for (const [field,values] of [['theme',['light','dark','system']],['difficulty',['d1','d2','d3']],['practiceFormat',['random']],['targetTestId',TESTS]]) {
     if (body[field] === undefined) continue;
     if (!values.includes(body[field])) invalid(field);
     patch[field] = body[field];

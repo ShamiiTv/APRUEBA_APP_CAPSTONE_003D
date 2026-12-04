@@ -1,4 +1,3 @@
-import 'aprueba_symbols.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -108,9 +107,34 @@ class MedalCoin extends StatelessWidget {
           ),
         ],
       ),
-      child: Icon(tier == 'diamond' || tier == 'platinum' ? ApruebaSymbols.gem : ApruebaSymbols.medal, size: size * .60, color: tier == 'gold' ? AppColors.azul : Colors.white),
+      child: CustomPaint(size: Size.square(size * .56), painter: _MedalMark(
+        gem: tier == 'diamond' || tier == 'platinum',
+        color: tier == 'gold' ? AppColors.azul : Colors.white,
+      )),
     );
   }
+}
+
+class _MedalMark extends CustomPainter {
+  const _MedalMark({required this.gem, required this.color});
+  final bool gem;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24, size.height / 24);
+    final ink = Paint()..color = color..style = PaintingStyle.stroke
+      ..strokeWidth = 2..strokeJoin = StrokeJoin.round;
+    if (gem) {
+      canvas.drawPath(Path()..moveTo(2,9)..lineTo(6,3)..lineTo(18,3)..lineTo(22,9)..lineTo(12,21)..close(), ink);
+      canvas.drawLine(const Offset(2,9), const Offset(22,9), ink);
+    } else {
+      canvas.drawPath(Path()..moveTo(4,2)..lineTo(9,2)..lineTo(13,8)..moveTo(20,2)..lineTo(15,2)..lineTo(11,8), ink);
+      canvas.drawCircle(const Offset(12,15), 7, ink);
+    }
+  }
+  @override
+  bool shouldRepaint(_MedalMark old) => old.gem != gem || old.color != color;
 }
 
 /// Logo oficial (assets/images/logo.png). Si el archivo falta, muestra el nombre.

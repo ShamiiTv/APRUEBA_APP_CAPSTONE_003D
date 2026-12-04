@@ -36,6 +36,28 @@ function Comments({ postId, onCount }) {
     queueMicrotask(() => { if (alive.current) load(); });
     return () => { alive.current = false; };
   }, [load]);
+  const changeComment = async (row, deleting) => {
+    if (guard.current) return;
+    let value;
+    if (deleting) {
+      if (!window.confirm(tr('¿Eliminar tu comentario?', 'Delete your comment?'))) return;
+    } else {
+      value = window.prompt(tr('Editar comentario', 'Edit comment'), row.text)?.trim();
+      if (!value || value === row.text) return;
+    }
+    guard.current = true;
+    setLoading(true);
+    setError('');
+    try {
+      const response = await apiFetch(`/posts/${postId}/comments/${row.id}`, {
+        method: deleting ? 'DELETE' : 'PATCH',
+        ...(deleting ? {} : {body: JSON.stringify({text: value})})
+      });
+      setRows(previous => deleting ? previous.filter(r => r.id !== row.id) : previous.map(r => r.id === row.id ? {...r, text: value} : r));
+      onCount(response.data.commentCount);
+    } catch (cause) { setError(cause.message); }
+    finally { guard.current = false; setLoading(false); }
+  };
   const submit = async event => {
     event.preventDefault();
     const response = await mutation.run({ text: draft });
@@ -50,7 +72,7 @@ function Comments({ postId, onCount }) {
     {message && <p role="status">{message}</p>}
     {!rows && !error && <ContentSkeleton kind="feed" />}
     {rows?.length === 0 && <p>{tr('Aún no hay comentarios.','No comments yet.')}</p>}
-    {rows?.map(row => <article key={row.id}><strong>{row.contentDeleted||row.author.name==='Usuario eliminado'?tr('Usuario eliminado','Deleted user'):row.author.name}</strong><p className="social-text">{row.contentDeleted?tr('Comentario eliminado','Comment deleted'):row.text}</p><time dateTime={row.createdAt}>{date(row.createdAt,lang)}</time></article>)}
+    {rows?.map(row => <article key={row.id}><strong>{row.contentDeleted||row.author.name==='Usuario eliminado'?tr('Usuario eliminado','Deleted user'):row.author.name}</strong><p className="social-text">{row.contentDeleted?tr('Comentario eliminado','Comment deleted'):row.text}</p><time dateTime={row.createdAt}>{date(row.createdAt,lang)}</time>{row.canManage && <div className="social-actions"><button disabled={loading} onClick={() => changeComment(row, false)}>{tr('Editar','Edit')}</button><button disabled={loading} onClick={() => changeComment(row, true)}>{tr('Eliminar','Delete')}</button></div>}</article>)}
     <div className="social-actions"><button disabled={loading} onClick={() => load()}>{tr('Actualizar comentarios','Refresh comments')}</button>{cursor && <button disabled={loading} onClick={() => load(cursor)}>{tr('Ver comentarios anteriores','Older comments')}</button>}</div>
     <form onSubmit={submit}>
       <label htmlFor={`comment-${postId}`}>{tr('Escribe un comentario','Write a comment')}</label>

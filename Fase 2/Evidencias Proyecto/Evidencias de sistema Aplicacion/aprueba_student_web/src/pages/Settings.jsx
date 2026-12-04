@@ -1,3 +1,4 @@
+import FlashNotice from '../components/FlashNotice';
 import regions from '../chile.json';
 import ApruebaIcon from '../components/ApruebaIcon';
 import SectionHeader from '../components/SectionHeader';
@@ -17,12 +18,12 @@ const COPY = {
 };
 function profileDraft(user) {
   const selected = Array.isArray(user?.selectedTests) ? [...new Set(user.selectedTests.filter(id => TESTS.some(([testId]) => testId === id)))] : [];
-  return { name:user?.name || '',school:user?.school || '',region:user?.region || '',age:user?.age ?? '',phone:user?.phone || '',address:user?.address || {commune:'',street:''},selectedTests:selected.length ? selected : ['lectora','m1'],difficulty:['d1','d2','d3'].includes(user?.difficulty) ? user.difficulty : 'd2',theme:user?.theme === 'dark' ? 'dark' : 'light',locale:user?.locale === 'en' ? 'en' : 'es',dailyReminder:user?.dailyReminder === true,reminderTime:user?.reminderTime || '20:00' };
+  return { name:user?.name || '',school:user?.school || '',region:user?.region || '',age:user?.age ?? '',phone:user?.phone || '',address:user?.address || {commune:'',street:''},selectedTests:selected.length ? selected : ['lectora','m1'],difficulty:['d1','d2','d3'].includes(user?.difficulty) ? user.difficulty : 'd2',theme:localStorage.getItem('themePreference') || 'system',locale:user?.locale === 'en' ? 'en' : 'es',dailyReminder:user?.dailyReminder === true,reminderTime:user?.reminderTime || '20:00' };
 }
 
 export default function Settings() {
   const { user,saveProfile,updateUserState } = useAuth();
-  const { lang } = useTheme();
+  const { lang, setTheme } = useTheme();
   const copy = COPY[lang] || COPY.es;
   const [draft,setDraft] = useState(() => profileDraft(user));
   const [touched,setTouched] = useState([]);
@@ -53,6 +54,7 @@ export default function Settings() {
     try {
       const payload={...patch};if('age' in payload)payload.age=payload.age===''?null:Number(payload.age);
       const saved = await saveProfile(payload);
+      if ('theme' in payload) setTheme(payload.theme);
       const next = profileDraft(saved);
       setDraft(next);setTouched([]);setSuccess(true);
     } catch(err) { setError(err.message); }
@@ -63,7 +65,7 @@ export default function Settings() {
     <SectionHeader icon="settings" title={copy.title}>{copy.description}</SectionHeader>
     {error && <p role="alert" className="settings-error">{error}</p>}
     {verificationMessage && <p role="status" className="settings-success">{verificationMessage}</p>}
-    {success && <p role="status" className="settings-success">{copy.saved}</p>}
+    {success && <FlashNotice closeLabel={lang==='en'?'Dismiss notice':'Cerrar aviso'}>{copy.saved}</FlashNotice>}
     <section className="account-status"><div><h2>{lang==='en'?'Account email':'Correo de la cuenta'}</h2><p>{user?.email}</p></div><strong className="status-pill">{user?.emailVerified?(lang==='en'?'Verified':'Verificado'):(lang==='en'?'Pending verification':'Pendiente de verificación')}</strong>
       {!user?.emailVerified && <div className="verify-controls"><label>{lang==='en'?'Current password':'Contraseña actual'}<input type="password" autoComplete="current-password" value={verificationPassword} onChange={e=>setVerificationPassword(e.target.value)} /></label><button disabled={saving || socialBusy || !verificationPassword} onClick={verify}>{lang==='en'?'Send verification email':'Enviar correo de verificación'}</button><button disabled={saving || socialBusy} onClick={refreshVerification}>{lang==='en'?'Refresh verification':'Actualizar verificación'}</button></div>}
     </section>
@@ -91,7 +93,7 @@ export default function Settings() {
         <p className="settings-hint">{lang==='en'?'Current question bank: intermediate difficulty.':'Banco actual: dificultad intermedia.'}</p><p className="settings-hint">{lang==='en'?'These choices apply to practice and new plans. Your saved plan keeps its subjects.':'Esta selección se usa al practicar y al crear un plan. Tu plan guardado conserva sus materias.'}</p><Link className="settings-shortcut" to="/plan-estudio"><ApruebaIcon name="book" size={16} />{copy.plan}</Link>
       </fieldset>
       <fieldset className="pref-card pref-appearance" disabled={saving}><legend><ApruebaIcon name="sun" size={21} />{copy.appearance}</legend>
-        <div><label htmlFor="profile-theme">{copy.theme}</label><select id="profile-theme" value={values.theme} onChange={e => change('theme',e.target.value)}><option value="light">{copy.light}</option><option value="dark">{copy.dark}</option></select></div>
+        <div><label htmlFor="profile-theme">{copy.theme}</label><select id="profile-theme" value={values.theme} onChange={e => change('theme',e.target.value)}><option value="system">{lang === 'en' ? 'System' : 'Sistema'}</option><option value="light">{copy.light}</option><option value="dark">{copy.dark}</option></select></div>
         <div><label htmlFor="profile-language">{copy.language}</label><select id="profile-language" value={values.locale} onChange={e => change('locale',e.target.value)}><option value="es">Español</option><option value="en">English</option></select></div>
         <p className="settings-hint">{copy.applyHint}</p>
         <label className="settings-check"><input type="checkbox" checked={values.dailyReminder} onChange={e => change('dailyReminder',e.target.checked)} />{copy.reminder}</label><label>{lang==='en'?'Reminder time':'Hora del recordatorio'}<input type="time" value={values.reminderTime} onChange={e=>change('reminderTime',e.target.value)}/></label><p className="settings-hint">{lang==='en'?'This preference syncs with Android. Browsers do not schedule the native reminder.':'Esta preferencia se sincroniza con Android. El navegador no programa el recordatorio nativo.'}</p>

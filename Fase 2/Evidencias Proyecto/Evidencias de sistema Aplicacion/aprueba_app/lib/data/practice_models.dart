@@ -67,8 +67,9 @@ class QuotaInfo {
 class PracticeOption {
   final String id;
   final String text;
+  final String? label;
 
-  const PracticeOption({required this.id, required this.text});
+  const PracticeOption({required this.id, required this.text, this.label});
 }
 
 class PracticeQuestion {
@@ -103,6 +104,7 @@ class PracticeQuestion {
             id: raw[i] is Map
                 ? raw[i]['id'].toString()
                 : (i < _letters.length ? _letters[i] : '${i + 1}'),
+            label: raw[i] is Map ? raw[i]['label']?.toString() : null,
             text: raw[i] is Map
                 ? ((raw[i] as Map)['text'] ?? '').toString()
                 : raw[i].toString(),

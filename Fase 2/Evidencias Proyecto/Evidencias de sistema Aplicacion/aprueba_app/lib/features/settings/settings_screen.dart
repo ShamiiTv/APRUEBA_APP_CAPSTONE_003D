@@ -27,14 +27,15 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _themeSaving = false;
 
-  Future<void> _setTheme(bool dark) async {
+  Future<void> _setTheme(ThemeMode mode) async {
+    final dark = mode == ThemeMode.dark;
     final repository = ref.read(authRepositoryProvider);
     final profile = ref.read(profileProvider.notifier);
     final theme = ref.read(themeModeProvider.notifier);
     setState(() => _themeSaving = true);
     try {
-      await theme.save(dark ? ThemeMode.dark : ThemeMode.light, () async {
-        await repository.updateProfile({'theme': dark ? 'dark' : 'light'});
+      await theme.save(mode, () async {
+        await repository.updateProfile({'theme': mode == ThemeMode.system ? 'system' : dark ? 'dark' : 'light'});
         await profile.refresh();
       });
     } on ApiException catch (e) {
@@ -330,15 +331,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             rowCard(
-              child: SwitchListTile.adaptive(
-                secondary: Icon(Icons.dark_mode_outlined, color: c.brand),
+              child: ListTile(
+                leading: Icon(Icons.dark_mode_outlined, color: c.brand),
                 contentPadding: EdgeInsets.zero,
                 title: Text(
                   tr(context, 'Modo oscuro', 'Dark mode'),
                   style: bold,
                 ),
-                value: mode == ThemeMode.dark,
-                onChanged: _themeSaving ? null : _setTheme,
+                trailing: DropdownButton<ThemeMode>(
+                  value: mode,
+                  items: [
+                    DropdownMenuItem(value: ThemeMode.system, child: Text(tr(context, 'Sistema', 'System'))),
+                    DropdownMenuItem(value: ThemeMode.light, child: Text(tr(context, 'Claro', 'Light'))),
+                    DropdownMenuItem(value: ThemeMode.dark, child: Text(tr(context, 'Oscuro', 'Dark'))),
+                  ],
+                  onChanged: _themeSaving ? null : (value) { if (value != null) _setTheme(value); },
+                ),
               ),
             ),
             rowCard(
@@ -409,8 +417,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     child: Text(
                       tr(
                         context,
-                        'Mis recorrecciones · próximamente',
-                        'My corrections · coming soon',
+                        'Mis solicitudes de revisión',
+                        'My review requests',
                       ),
                       style: bold,
                     ),
