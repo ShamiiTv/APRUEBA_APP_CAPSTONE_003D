@@ -358,6 +358,9 @@ test('daily competitive limit blocks all plans and rankings never go below zero'
     code: 'ARENA_DAILY_LIMIT'
   });
   await assert.rejects(arena.search(a, 'lectora'), {
+    code: 'ARENA_DAILY_LIMIT'
+  });
+  await assert.rejects(arena.search(a, 'invalid'), {
     code: 'ARENA_NO_QUESTIONS'
   });
   assert.ok(elo({

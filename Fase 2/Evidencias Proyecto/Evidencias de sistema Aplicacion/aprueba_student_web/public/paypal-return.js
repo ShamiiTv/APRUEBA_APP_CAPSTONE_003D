@@ -1,14 +1,15 @@
 (() => {
   const params = new URLSearchParams(location.search), result = params.get('result');
   const stored = (storage, key) => { try { return storage.getItem(key); } catch { return null; } };
+  const optionalStorage = action => { try { action(); } catch { return false; } return true; };
   let locale;
-  try { locale = localStorage.getItem('aprueba:checkout-locale') || localStorage.getItem('lang'); } catch {}
+  optionalStorage(() => { locale = localStorage.getItem('aprueba:checkout-locale') || localStorage.getItem('lang'); });
   const en = (locale || navigator.language || 'es').startsWith('en');
   document.documentElement.lang = en ? 'en' : 'es';
   const set = (id, es, english) => { document.getElementById(id).textContent = en ? english : es; };
   const sessionKey = 'aprueba:checkout-session';
   if (result === 'opening') {
-    try { sessionStorage.setItem(sessionKey, params.get('session') || ''); } catch {}
+    optionalStorage(() => sessionStorage.setItem(sessionKey, params.get('session') || ''));
     set('return-title', 'Conectando con PayPal', 'Connecting to PayPal');
     set('return-message', 'Estamos preparando tu suscripción.', 'We are preparing your subscription.');
     document.getElementById('return-link').hidden = true;
@@ -22,10 +23,10 @@
   set('return-message', cancelled ? 'Verificaremos el estado de tu suscripción. Si no completaste el pago, puedes retomarlo desde Aprueba.' : 'El resultado se actualizará en tu ventana original de Aprueba.', cancelled ? 'We will check your subscription status. If you did not complete payment, you can resume it in Aprueba.' : 'The result will update in your original Aprueba window.');
   const notify = () => {
     if (window.opener) {
-      try { window.opener.postMessage({type: 'aprueba:paypal-return', cancelled}, location.origin); } catch {}
+      optionalStorage(() => window.opener.postMessage({type: 'aprueba:paypal-return', cancelled}, location.origin));
     }
     if (session) {
-      try { localStorage.setItem('aprueba:checkout-return', JSON.stringify({session, cancelled, at: Date.now()})); } catch {}
+      optionalStorage(() => localStorage.setItem('aprueba:checkout-return', JSON.stringify({session, cancelled, at: Date.now()})));
     }
   };
   const link = document.getElementById('return-link');

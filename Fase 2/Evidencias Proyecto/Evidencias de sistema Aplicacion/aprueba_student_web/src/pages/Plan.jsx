@@ -20,7 +20,12 @@ export default function Plan(){
  const planName=id=>id==='all'?(en?'Full access':'Acceso completo'):id==='uni'?(en?'One unlimited test':'Una prueba ilimitada'):(en?'Free plan':'Plan gratuito');
  const checkPayment=useCallback(()=>{
   if(inFlight.current)return inFlight.current;setChecking(true);
-  inFlight.current=apiFetch('/plans/paypal').then(res=>{setSubscription(res.data.subscription);updateUserState(res.data.user);return res.data;}).finally(()=>{inFlight.current=null;setChecking(false);});return inFlight.current;
+  inFlight.current=apiFetch('/plans/paypal').then(res=>{setSubscription(res.data.subscription);updateUserState(res.data.user);
+   const data=res.data;
+   if(data.subscription?.status==='ACTIVE'&&data.user?.paymentMode==='paypal-sandbox'&&data.user?.planStatus==='active'&&subscriptionEnd(data.user)>new Date()){
+    setCheckout(value=>['waiting','pending'].includes(value?.phase)?{phase:'confirmed'}:value);
+   }
+   return data;}).finally(()=>{inFlight.current=null;setChecking(false);});return inFlight.current;
  },[updateUserState]);
  useEffect(()=>{const controller=new AbortController();apiFetch('/plans',{signal:controller.signal}).then(res=>{if(!controller.signal.aborted)setPlans(res.data);}).catch(err=>{if(!controller.signal.aborted)setLoadError(err.message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});return()=>controller.abort();},[revision]);
  useEffect(()=>{if(!sandbox)return;checkPayment().catch(err=>setMessage(err.message));},[sandbox,checkPayment]);
@@ -41,12 +46,7 @@ export default function Plan(){
   poll();const returned=()=>{clearTimeout(timer);poll();};window.addEventListener('aprueba:checkout-return',returned);window.addEventListener('focus',returned);
   return()=>{disposed=true;clearTimeout(timer);window.removeEventListener('aprueba:checkout-return',returned);window.removeEventListener('focus',returned);};
  },[checkout?.phase,checkPayment]);
- useEffect(()=>{
-  if(!['waiting','pending'].includes(checkout?.phase))return;
-  if(subscription?.status==='ACTIVE'&&user?.paymentMode==='paypal-sandbox'&&user?.planStatus==='active'&&subscriptionEnd(user)>new Date()){
-    window.apruebaCheckout?.close();setCheckout({phase:'confirmed'});
-  }
- },[checkout?.phase,subscription?.status,user]);
+ useEffect(()=>{if(checkout?.phase==='confirmed')window.apruebaCheckout?.close();},[checkout?.phase]);
  const closeCheckout=()=>{window.apruebaCheckout?.close();setCheckout(null);};
  const choose=async planId=>{
   if(busy)return;

@@ -28,6 +28,8 @@ En una comprobación con identidad de prueba, las posiciones correctas visibles 
 - Web: 21 pruebas aprobadas; compilación de producción correcta.
 - Flutter: análisis sin incidencias y 69 pruebas aprobadas; compilaciones web y APK correctas.
 - Firebase emulado: 11 pruebas aprobadas de práctica y PayPal. Incluyen corrección con letras visibles diferentes del identificador, cuota, concurrencia, una sola recompensa por pregunta y estados de pago verificados.
+- Integraciones adicionales: 10 pruebas sociales y 24 de Arena/facsímiles aprobadas. Se actualizó la expectativa antigua que consideraba Lectora deshabilitada en Arena; el límite diario se aplica a todas las pruebas habilitadas.
+- Auditorías de dependencias API/web sin vulnerabilidades y ESLint web sin errores. Se actualizaron websocket-driver y websocket-extensions en API, y React Router y cross-spawn en web.
 - Chrome: guardado y desaparición de avisos, cierre manual, selección/corrección y bloqueo posterior, separación de botones, cambio de idioma después del canje, campo Edad y pantallas claras/oscuras de ancho móvil. No se observaron errores JavaScript en ese recorrido.
 - Chrome con proveedor simulado y window.opener eliminado: el retorno cierra la ventana de pago y el panel original confirma la suscripción después de consultar la respuesta autenticada del servidor.
 - APK: versión y código verificados; firma válida con el certificado de desarrollo existente. SHA-256: ca1863823c2f6b18125f8532e13eb985927c1d05d10806ae0373aabf444f3cac.
@@ -41,3 +43,5 @@ No se realizó una nueva compra contra el proveedor PayPal durante esta revisió
 - [Interfaz móvil web](https://aprueba.shamiiplay.com/movil/)
 
 El despliegue conserva las versiones anteriores de APK y un respaldo de la API y web sustituidas. No se modifica el banco de producción ni se ejecuta una migración de datos.
+
+La comprobación de correspondencia detectó cuatro archivos previos de comentarios y solicitudes de revisión aún no sincronizados en la VPS. Se publicaron después de las pruebas sociales; los ocho archivos fuente API de esta versión coinciden con Git. Los HTML de arranque y retorno de pago incluyen referencias versionadas para evitar scripts antiguos en caché.
