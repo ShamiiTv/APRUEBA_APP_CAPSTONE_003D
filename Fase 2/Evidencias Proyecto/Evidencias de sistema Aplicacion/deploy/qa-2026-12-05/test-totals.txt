@@ -1,0 +1,63 @@
+Ejecución local: 2026-12-05; revisión final 1.3.12+202612052.
+
+[api-unit.log]
+1..80
+# tests 80
+# suites 0
+# pass 80
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11541.7991
+
+[web-unit.log]
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2075.0828
+
+[api-integration.log]
+# tests 89
+# suites 0
+# pass 89
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 191481.1147
+
+
+[flutter-test-final.log]
+00:07 +65: C:/Users/Shamii/APRUEBA_APP_CAPSTONE_003D/Fase 2/Evidencias Proyecto/Evidencias de sistema Aplicacion/aprueba_app/test/tutors_screen_test.dart: buscar, filtrar y abrir perfil a 360px en Brightness.light
+00:07 +66: C:/Users/Shamii/APRUEBA_APP_CAPSTONE_003D/Fase 2/Evidencias Proyecto/Evidencias de sistema Aplicacion/aprueba_app/test/tutors_screen_test.dart: buscar, filtrar y abrir perfil a 360px en Brightness.light
+00:08 +67: C:/Users/Shamii/APRUEBA_APP_CAPSTONE_003D/Fase 2/Evidencias Proyecto/Evidencias de sistema Aplicacion/aprueba_app/test/tutors_screen_test.dart: buscar, filtrar y abrir perfil a 360px en Brightness.light
+00:08 +68: C:/Users/Shamii/APRUEBA_APP_CAPSTONE_003D/Fase 2/Evidencias Proyecto/Evidencias de sistema Aplicacion/aprueba_app/test/review_ux_regression_test.dart: delete confirmation stays usable with keyboard and cancel dark
+00:08 +69: C:/Users/Shamii/APRUEBA_APP_CAPSTONE_003D/Fase 2/Evidencias Proyecto/Evidencias de sistema Aplicacion/aprueba_app/test/tutors_screen_test.dart: buscar, filtrar y abrir perfil a 360px en Brightness.dark
+00:08 +70: C:/Users/Shamii/APRUEBA_APP_CAPSTONE_003D/Fase 2/Evidencias Proyecto/Evidencias de sistema Aplicacion/aprueba_app/test/review_ux_regression_test.dart: quota skip dialog fits a narrow screen light
+00:08 +71: C:/Users/Shamii/APRUEBA_APP_CAPSTONE_003D/Fase 2/Evidencias Proyecto/Evidencias de sistema Aplicacion/aprueba_app/test/review_ux_regression_test.dart: quota skip dialog fits a narrow screen dark
+00:08 +72: C:/Users/Shamii/APRUEBA_APP_CAPSTONE_003D/Fase 2/Evidencias Proyecto/Evidencias de sistema Aplicacion/aprueba_app/test/review_ux_regression_test.dart: (tearDownAll)
+00:08 +72: All tests passed!
+
+[flutter-analyze-release.log]
+  vector_math 2.4.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.2.0 available)
+Got dependencies!
+30 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing aprueba_app...                                        
+No issues found! (ran in 16.7s)
+
+[web-audit-after.log]
+
+> aprueba_student_web@0.0.0 audit:security
+> node tools/auditDependencies.mjs
+
+All dependency audits passed.

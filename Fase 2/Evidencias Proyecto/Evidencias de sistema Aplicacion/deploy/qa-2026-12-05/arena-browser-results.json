@@ -1,0 +1,41 @@
+{
+  "screens": [
+    {
+      "locale": "es",
+      "dark": false,
+      "width": 1440,
+      "contrast": [],
+      "overflow": false
+    },
+    {
+      "locale": "es",
+      "dark": true,
+      "width": 390,
+      "contrast": [],
+      "overflow": false
+    },
+    {
+      "locale": "en",
+      "dark": true,
+      "width": 390,
+      "contrast": [],
+      "overflow": false
+    },
+    {
+      "locale": "en",
+      "dark": false,
+      "width": 1440,
+      "contrast": [],
+      "overflow": false
+    }
+  ],
+  "checks": [
+    "unauthenticated access rejected",
+    "live matchmaking event, no entry charged in ready state",
+    "five rounds played through both browsers, pot settled exactly once",
+    "localized review of five answers, dismissed result stays dismissed",
+    "navigation requires confirmation; cancelling keeps match; confirming settles opponent pot"
+  ],
+  "responses": [],
+  "pageErrors": []
+}

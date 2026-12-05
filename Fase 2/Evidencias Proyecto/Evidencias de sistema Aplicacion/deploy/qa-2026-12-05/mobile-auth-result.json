@@ -1,0 +1,186 @@
+{
+  "version": "1.3.12+202612052",
+  "environment": "Firebase Auth/Firestore demo emulators, 1420 published questions",
+  "login": true,
+  "routes": [
+    {
+      "path": "/home",
+      "characters": 275
+    },
+    {
+      "path": "/study-plan",
+      "characters": 237
+    },
+    {
+      "path": "/practice",
+      "characters": 284
+    },
+    {
+      "path": "/medals",
+      "characters": 235
+    },
+    {
+      "path": "/groups",
+      "characters": 125
+    },
+    {
+      "path": "/feed",
+      "characters": 81
+    },
+    {
+      "path": "/settings",
+      "characters": 320
+    },
+    {
+      "path": "/notifications",
+      "characters": 110
+    },
+    {
+      "path": "/facsimile",
+      "characters": 229
+    },
+    {
+      "path": "/plans",
+      "characters": 288
+    },
+    {
+      "path": "/tutors",
+      "characters": 171
+    },
+    {
+      "path": "/tutors/analysis",
+      "characters": 224
+    },
+    {
+      "path": "/activity",
+      "characters": 409
+    },
+    {
+      "path": "/my-data",
+      "characters": 454
+    },
+    {
+      "path": "/corrections",
+      "characters": 124
+    },
+    {
+      "path": "/arena",
+      "characters": 676
+    },
+    {
+      "path": "/medals/exchange",
+      "characters": 177
+    },
+    {
+      "path": "/medals/gifts",
+      "characters": 283
+    },
+    {
+      "path": "/medals/benefits",
+      "characters": 257
+    }
+  ],
+  "pageErrors": [],
+  "api": [
+    {
+      "path": "/api/v1/auth/me",
+      "status": 401
+    },
+    {
+      "path": "/api/v1/auth/login",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/tests",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/me/notifications",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/progress",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/study-plan",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/practice/next",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/groups",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/groups/public",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/posts",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/me/notifications",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/practice/facsimiles",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/plans",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/plans/paypal",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/tutors",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/progress",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/medals",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/support/corrections",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/arena/updates",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/arena",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/medals/gifts",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/medals/benefits",
+      "status": 200
+    }
+  ]
+}

@@ -156,8 +156,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           ),
                           helperText: tr(
                             context,
-                            '8 caracteres, una letra y un número.',
-                            '8 characters, a letter and a number.',
+                            'Entre 8 y 128 caracteres.',
+                            'Use between 8 and 128 characters.',
                           ),
                           helperMaxLines: 2,
                         ),

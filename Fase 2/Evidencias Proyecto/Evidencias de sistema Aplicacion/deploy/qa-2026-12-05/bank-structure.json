@@ -1,0 +1,20 @@
+{
+  "counts": {
+    "m1/d2": 370,
+    "m2/d2": 192,
+    "m1/d1": 20,
+    "m2/d1": 32,
+    "m2/d3": 32,
+    "m1/d3": 33,
+    "hist/d1": 20,
+    "hist/d2": 20,
+    "hist/d3": 20,
+    "cien/d1": 55,
+    "cien/d2": 61,
+    "cien/d3": 7,
+    "lectora/d2": 478,
+    "lectora/d1": 74,
+    "lectora/d3": 6
+  },
+  "issues": []
+}

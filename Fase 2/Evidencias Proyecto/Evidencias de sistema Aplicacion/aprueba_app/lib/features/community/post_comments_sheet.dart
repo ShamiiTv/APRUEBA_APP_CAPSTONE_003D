@@ -87,8 +87,9 @@ class _PostCommentsState extends State<PostCommentsSheet> {
           ),
           FilledButton(
             onPressed: () {
-              if (deleting || draft.trim().isNotEmpty)
+              if (deleting || draft.trim().isNotEmpty) {
                 Navigator.pop(dialog, true);
+              }
             },
             child: Text(
               deleting

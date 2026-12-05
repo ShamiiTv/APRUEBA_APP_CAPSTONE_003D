@@ -1,0 +1,256 @@
+{
+  "routes": [
+    {
+      "path": "/",
+      "locale": "es",
+      "theme": "light",
+      "contrast": []
+    },
+    {
+      "path": "/plan-estudio",
+      "locale": "es",
+      "theme": "light",
+      "contrast": []
+    },
+    {
+      "path": "/tutores",
+      "locale": "es",
+      "theme": "light",
+      "contrast": []
+    },
+    {
+      "path": "/tutores/analisis",
+      "locale": "es",
+      "theme": "light",
+      "contrast": []
+    },
+    {
+      "path": "/plan",
+      "locale": "es",
+      "theme": "light",
+      "contrast": []
+    },
+    {
+      "path": "/medallas",
+      "locale": "es",
+      "theme": "light",
+      "contrast": []
+    },
+    {
+      "path": "/grupos",
+      "locale": "es",
+      "theme": "light",
+      "contrast": []
+    },
+    {
+      "path": "/comunidad",
+      "locale": "es",
+      "theme": "light",
+      "contrast": []
+    },
+    {
+      "path": "/ajustes",
+      "locale": "es",
+      "theme": "light",
+      "contrast": []
+    },
+    {
+      "path": "/notificaciones",
+      "locale": "es",
+      "theme": "light",
+      "contrast": []
+    },
+    {
+      "path": "/practicar",
+      "locale": "es",
+      "theme": "light",
+      "contrast": []
+    },
+    {
+      "path": "/",
+      "locale": "es",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/plan-estudio",
+      "locale": "es",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/tutores",
+      "locale": "es",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/tutores/analisis",
+      "locale": "es",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/plan",
+      "locale": "es",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/medallas",
+      "locale": "es",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/grupos",
+      "locale": "es",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/comunidad",
+      "locale": "es",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/ajustes",
+      "locale": "es",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/notificaciones",
+      "locale": "es",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/practicar",
+      "locale": "es",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/",
+      "locale": "en",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/plan-estudio",
+      "locale": "en",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/tutores",
+      "locale": "en",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/tutores/analisis",
+      "locale": "en",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/plan",
+      "locale": "en",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/medallas",
+      "locale": "en",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/grupos",
+      "locale": "en",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/comunidad",
+      "locale": "en",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/ajustes",
+      "locale": "en",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/notificaciones",
+      "locale": "en",
+      "theme": "dark",
+      "contrast": []
+    },
+    {
+      "path": "/practicar",
+      "locale": "en",
+      "theme": "dark",
+      "contrast": []
+    }
+  ],
+  "screens": [
+    {
+      "path": "/",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "path": "/plan-estudio",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "path": "/tutores",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "path": "/plan",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "path": "/medallas",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "path": "/grupos",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "path": "/comunidad",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "path": "/ajustes",
+      "width": 390,
+      "overflow": false
+    }
+  ],
+  "motion": {
+    "durations": [
+      732.5,
+      729.8000001907349
+    ]
+  },
+  "homeStates": {
+    "refreshFailurePreservesData": true,
+    "completedBanksBlocked": true,
+    "singlePaidTestSurvivesFreeQuota": true
+  },
+  "errors": []
+}

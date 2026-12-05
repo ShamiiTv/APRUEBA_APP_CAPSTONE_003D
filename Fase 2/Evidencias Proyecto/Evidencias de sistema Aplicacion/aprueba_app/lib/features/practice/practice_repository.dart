@@ -155,7 +155,7 @@ class PracticeRepository {
       }
       if (!hasAvailable) {
         throw PracticeException(
-          'No hay preguntas disponibles para esta dificultad. El banco revisado usa Intermedio mientras se valida la clasificación.',
+          'No hay preguntas disponibles para la prueba y dificultad seleccionadas. Prueba otra selección.',
         );
       }
       return const NextQuestion.none();

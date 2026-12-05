@@ -1,0 +1,104 @@
+{
+  "at": "2026-12-05T18:25:46.010Z",
+  "checks": [
+    {
+      "path": "/api/v1/health",
+      "status": 200,
+      "durationMs": 744,
+      "cache": "no-store",
+      "poweredBy": null
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 401,
+      "durationMs": 483,
+      "cache": "no-store",
+      "poweredBy": null
+    },
+    {
+      "path": "/api/v1/practice/next",
+      "status": 401,
+      "durationMs": 158,
+      "cache": "no-store",
+      "poweredBy": null
+    },
+    {
+      "path": "/api/v1/medals",
+      "status": 401,
+      "durationMs": 162,
+      "cache": "no-store",
+      "poweredBy": null
+    },
+    {
+      "path": "/api/v1/groups",
+      "status": 401,
+      "durationMs": 160,
+      "cache": "no-store",
+      "poweredBy": null
+    },
+    {
+      "path": "/api/v1/posts",
+      "status": 401,
+      "durationMs": 161,
+      "cache": "no-store",
+      "poweredBy": null
+    },
+    {
+      "path": "/api/v1/plans",
+      "status": 401,
+      "durationMs": 158,
+      "cache": "no-store",
+      "poweredBy": null
+    },
+    {
+      "path": "/api/v1/support/tickets",
+      "status": 401,
+      "durationMs": 160,
+      "cache": "no-store",
+      "poweredBy": null
+    },
+    {
+      "path": "/api/v1/tutors",
+      "status": 401,
+      "durationMs": 159,
+      "cache": "no-store",
+      "poweredBy": null
+    },
+    {
+      "path": "/api/v1/study-plan",
+      "status": 401,
+      "durationMs": 160,
+      "cache": "no-store",
+      "poweredBy": null
+    },
+    {
+      "path": "/api/v1/arena/lobby",
+      "status": 401,
+      "durationMs": 159,
+      "cache": "no-store",
+      "poweredBy": null
+    },
+    {
+      "path": "/.env",
+      "status": 404,
+      "secretContentExposed": false
+    },
+    {
+      "path": "/.git/config",
+      "status": 404,
+      "secretContentExposed": false
+    }
+  ],
+  "corsUntrusted": 403,
+  "headers": {
+    "strict-transport-security": "max-age=31536000",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "referrer-policy": "no-referrer",
+    "content-security-policy": "default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://lh3.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://*.gstatic.com; frame-src https://aprueba-app-9d317.firebaseapp.com https://accounts.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+  },
+  "apk": {
+    "status": 200,
+    "bytes": 66153634
+  }
+}
