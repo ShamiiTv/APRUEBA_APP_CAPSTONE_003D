@@ -43,6 +43,6 @@ Validación del código: `npm test` en API/web; `flutter analyze` y `flutter tes
 
 - [Web](https://aprueba.shamiiplay.com/)
 - [Interfaz móvil web](https://aprueba.shamiiplay.com/movil/)
-- [APK 1.3.10](https://aprueba.shamiiplay.com/descargas/Aprueba-1.3.10.apk), última publicación registrada en este trabajo, del 3 de diciembre de 2026.
+- [APK 1.3.11](https://aprueba.shamiiplay.com/descargas/Aprueba-1.3.11.apk), actualización del 5 de diciembre de 2026.
 
 Los registros técnicos de cada publicación están en `deploy`. PayPal está integrado en entorno Sandbox. El [historial anterior del README](Revision%20de%20entrega/Historial%20README%20hasta%202026-12-02.md) conserva los estados y versiones históricos; no describe necesariamente el estado actual.

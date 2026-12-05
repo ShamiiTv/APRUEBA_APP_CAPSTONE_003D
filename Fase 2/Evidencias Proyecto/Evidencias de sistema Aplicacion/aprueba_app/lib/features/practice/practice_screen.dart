@@ -254,7 +254,21 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
             child: Align(
               alignment: Alignment.centerLeft,
               child: ActionChip(
-                avatar: const Icon(Icons.menu_book_rounded, size: 18),
+                backgroundColor: WfColors.of(context).brand,
+                side: BorderSide.none,
+                labelStyle: TextStyle(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.azul
+                      : Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+                avatar: Icon(
+                  ApruebaSymbols.book,
+                  size: 18,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.azul
+                      : Colors.white,
+                ),
                 label: Text(
                   tr(context, 'Facsímil de práctica', 'Practice mock exam'),
                 ),
@@ -707,6 +721,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 12),
         OutlinedButton.icon(
           onPressed: () =>
               context.go('/practice?similarTo=${Uri.encodeComponent(q.id)}'),
@@ -729,6 +744,22 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
           child: Text(tr(context, 'Compartir al grupo', 'Share with group')),
         ),
         const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => context.push(
+            '/community/share',
+            extra: <String, dynamic>{
+              'questionId': q.id,
+              'statement': q.statement,
+              'isCorrect': r.isCorrect,
+              'elapsedMs': _elapsedMs,
+            },
+          ),
+          icon: const Icon(ApruebaSymbols.chat),
+          label: Text(
+            tr(context, 'Compartir a la comunidad', 'Share with community'),
+          ),
+        ),
+        const SizedBox(height: 12),
         FilledButton(
           onPressed: _loadNext,
           child: Text(tr(context, 'Siguiente pregunta', 'Next question')),

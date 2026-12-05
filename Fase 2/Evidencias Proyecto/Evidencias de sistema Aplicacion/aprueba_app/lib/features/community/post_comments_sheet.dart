@@ -1,3 +1,4 @@
+import '../../core/theme/wf_colors.dart';
 import '../../core/l10n/system_text.dart';
 
 import 'package:flutter/material.dart';
@@ -66,19 +67,46 @@ class _PostCommentsState extends State<PostCommentsSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: Text(deleting ? tr(context, '¿Eliminar comentario?', 'Delete comment?') : tr(context, 'Editar comentario', 'Edit comment')),
-        content: deleting ? null : TextFormField(initialValue: draft, maxLength: 1000, maxLines: 3, onChanged: (v) => draft = v),
+        title: Text(
+          deleting
+              ? tr(context, '¿Eliminar comentario?', 'Delete comment?')
+              : tr(context, 'Editar comentario', 'Edit comment'),
+        ),
+        content: deleting
+            ? null
+            : TextFormField(
+                initialValue: draft,
+                maxLength: 1000,
+                maxLines: 3,
+                onChanged: (v) => draft = v,
+              ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(tr(context, 'Cancelar', 'Cancel'))),
-          FilledButton(onPressed: () { if (deleting || draft.trim().isNotEmpty) Navigator.pop(dialog, true); },
-            child: Text(deleting ? tr(context, 'Eliminar', 'Delete') : tr(context, 'Guardar', 'Save'))),
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(tr(context, 'Cancelar', 'Cancel')),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (deleting || draft.trim().isNotEmpty)
+                Navigator.pop(dialog, true);
+            },
+            child: Text(
+              deleting
+                  ? tr(context, 'Eliminar', 'Delete')
+                  : tr(context, 'Guardar', 'Save'),
+            ),
+          ),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
     setState(() => sending = true);
     try {
-      final count = await repo.changeComment(widget.postId, row.id, deleting ? null : draft.trim());
+      final count = await repo.changeComment(
+        widget.postId,
+        row.id,
+        deleting ? null : draft.trim(),
+      );
       if (!mounted) return;
       widget.onCountChanged(count);
       await _load();
@@ -145,24 +173,60 @@ class _PostCommentsState extends State<PostCommentsSheet> {
                       ),
                     ),
                   for (final row in rows)
-                    ListTile(
-                      trailing: row.canManage ? PopupMenuButton<bool>(
-                        enabled: !sending && !loading,
-                        onSelected: (deleting) => _change(row, deleting),
-                        itemBuilder: (_) => [
-                          PopupMenuItem(value: false, child: Text(tr(context, 'Editar', 'Edit'))),
-                          PopupMenuItem(value: true, child: Text(tr(context, 'Eliminar', 'Delete'))),
-                        ],
-                      ) : null,
-                      title: Text(systemText(context, row.authorName)),
-                      subtitle: Text(
-                        row.contentDeleted
-                            ? tr(
-                                context,
-                                'Comentario eliminado',
-                                'Comment deleted',
+                    Card(
+                      margin: const EdgeInsets.symmetric(vertical: 6),
+                      color: WfColors.of(context).soft,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side: BorderSide(color: WfColors.of(context).line),
+                      ),
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.all(12),
+                        leading: CircleAvatar(
+                          backgroundColor: WfColors.of(context).brand
+                              .withValues(alpha: .12),
+                          foregroundColor: WfColors.of(context).brand,
+                          child: Text(
+                            row.authorName.trim().isEmpty
+                                ? '?'
+                                : row.authorName.trim()[0].toUpperCase(),
+                          ),
+                        ),
+                        trailing: row.canManage
+                            ? PopupMenuButton<bool>(
+                                enabled: !sending && !loading,
+                                onSelected: (deleting) =>
+                                    _change(row, deleting),
+                                itemBuilder: (_) => [
+                                  PopupMenuItem(
+                                    value: false,
+                                    child: Text(tr(context, 'Editar', 'Edit')),
+                                  ),
+                                  PopupMenuItem(
+                                    value: true,
+                                    child: Text(
+                                      tr(context, 'Eliminar', 'Delete'),
+                                    ),
+                                  ),
+                                ],
                               )
-                            : row.text,
+                            : null,
+                        title: Text(
+                          systemText(context, row.authorName),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                        ),
+                        subtitle: Text(
+                          row.contentDeleted
+                              ? tr(
+                                  context,
+                                  'Comentario eliminado',
+                                  'Comment deleted',
+                                )
+                              : row.text,
+                        ),
                       ),
                     ),
                   if (cursor != null)

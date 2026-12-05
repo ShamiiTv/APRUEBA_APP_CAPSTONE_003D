@@ -198,15 +198,24 @@ class GroupsRepository {
           'text': comment?.trim().isNotEmpty == true
               ? comment!.trim()
               : 'Pregunta para estudiar juntos',
-          'requestId': await PendingOperation.id(
+          'requestId': await PendingOperation.draftId(
             'share:$groupId',
             '$questionId:$comment',
           ),
           'questionId': questionId,
         },
       );
-      await PendingOperation.complete('share:$groupId');
+      await PendingOperation.completeDraft(
+        'share:$groupId',
+        '$questionId:$comment',
+      );
     } on DioException catch (e) {
+      if (PendingOperation.definitiveRejection(e)) {
+        await PendingOperation.completeDraft(
+          'share:$groupId',
+          '$questionId:$comment',
+        );
+      }
       throw apiFailureFrom(e, 'No se pudo compartir la pregunta.');
     }
   }

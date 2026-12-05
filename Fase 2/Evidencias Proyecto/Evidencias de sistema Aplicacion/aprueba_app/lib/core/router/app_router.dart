@@ -5,6 +5,7 @@ import '../../features/study/study_plan_screen.dart';
 import '../../features/activity/activity_screen.dart';
 import '../../features/practice/levels_screen.dart';
 import '../network/api_client.dart';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -261,6 +262,17 @@ final appRouter = GoRouter(
         final extra = state.extra;
         if (extra is! StudyGroup) return const GroupsScreen();
         return GroupDetailScreen(group: extra);
+      },
+    ),
+    GoRoute(
+      path: '/community/share',
+      builder: (context, state) {
+        final extra = state.extra;
+        if (extra is! Map) return const CommunityScreen();
+        return ShareQuestionScreen(
+          args: Map<String, dynamic>.from(extra),
+          community: true,
+        );
       },
     ),
     GoRoute(

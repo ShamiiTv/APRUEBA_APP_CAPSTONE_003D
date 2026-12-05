@@ -1,5 +1,7 @@
+import '../community/community_providers.dart';
 import '../../core/widgets/aprueba_symbols.dart';
 import '../../core/widgets/content_skeleton.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,7 +15,12 @@ import '../../core/widgets/wf_widgets.dart';
 import 'groups_providers.dart';
 
 class ShareQuestionScreen extends ConsumerStatefulWidget {
-  const ShareQuestionScreen({super.key, required this.args});
+  const ShareQuestionScreen({
+    super.key,
+    required this.args,
+    this.community = false,
+  });
+  final bool community;
 
   /// questionId, statement, isCorrect, elapsedMs
   final Map<String, dynamic> args;
@@ -42,7 +49,7 @@ class _ShareQuestionScreenState extends ConsumerState<ShareQuestionScreen> {
 
   Future<void> _send() async {
     final id = _groupId;
-    if (id == null) {
+    if (!widget.community && id == null) {
       setState(
         () => _error = tr(context, 'Elige un grupo.', 'Choose a group.'),
       );
@@ -53,22 +60,41 @@ class _ShareQuestionScreenState extends ConsumerState<ShareQuestionScreen> {
       _error = null;
     });
     try {
-      await ref
-          .read(groupsRepositoryProvider)
-          .shareQuestion(
-            groupId: id,
-            questionId: widget.args['questionId'].toString(),
-            comment: _comment.text.trim(),
-          );
-      ref.invalidate(sharedQuestionsProvider(id));
+      if (widget.community) {
+        await ref
+            .read(communityRepositoryProvider)
+            .createPost(
+              _comment.text.trim().isEmpty
+                  ? tr(
+                      context,
+                      'Pregunta para conversar',
+                      'Question for discussion',
+                    )
+                  : _comment.text.trim(),
+              questionId: widget.args['questionId'].toString(),
+            );
+      } else {
+        await ref
+            .read(groupsRepositoryProvider)
+            .shareQuestion(
+              groupId: id!,
+              questionId: widget.args['questionId'].toString(),
+              comment: _comment.text.trim(),
+            );
+        ref.invalidate(sharedQuestionsProvider(id));
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             tr(
               context,
-              'Pregunta compartida en el grupo',
-              'Question shared with the group',
+              widget.community
+                  ? 'Pregunta compartida en la comunidad'
+                  : 'Pregunta compartida en el grupo',
+              widget.community
+                  ? 'Question shared with the community'
+                  : 'Question shared with the group',
             ),
           ),
         ),
@@ -103,7 +129,11 @@ class _ShareQuestionScreenState extends ConsumerState<ShareQuestionScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr(context, 'Compartir al grupo', 'Share with group')),
+        title: Text(
+          widget.community
+              ? tr(context, 'Compartir a la comunidad', 'Share with community')
+              : tr(context, 'Compartir al grupo', 'Share with group'),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
@@ -140,97 +170,112 @@ class _ShareQuestionScreenState extends ConsumerState<ShareQuestionScreen> {
               ],
             ),
           ),
-          _label(tr(context, 'Elige el grupo', 'Choose the group'), c),
-          groups.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.all(20),
-              child: ContentSkeleton(kind: 'cards', inline: true),
-            ),
-            error: (e, _) => Text(
-              e is ApiFailure ? e.message : 'No se pudieron cargar tus grupos.',
-              style: TextStyle(color: c.danger),
-            ),
-            data: (list) {
-              if (list.isEmpty) {
+          if (!widget.community) ...[
+            _label(tr(context, 'Elige el grupo', 'Choose the group'), c),
+            groups.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.all(20),
+                child: ContentSkeleton(kind: 'cards', inline: true),
+              ),
+              error: (e, _) => Text(
+                e is ApiFailure
+                    ? e.message
+                    : 'No se pudieron cargar tus grupos.',
+                style: TextStyle(color: c.danger),
+              ),
+              data: (list) {
+                if (list.isEmpty) {
+                  return Column(
+                    children: [
+                      Text(
+                        tr(
+                          context,
+                          'Todavía no tienes grupos. Crea uno para compartir preguntas.',
+                          "You don't have groups yet. Create one to share questions.",
+                        ),
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.inter(fontSize: 13, color: c.muted),
+                      ),
+                      const SizedBox(height: 10),
+                      OutlinedButton(
+                        onPressed: () => context.push('/groups/create'),
+                        child: Text(tr(context, 'Crear grupo', 'Create group')),
+                      ),
+                    ],
+                  );
+                }
                 return Column(
                   children: [
-                    Text(
-                      tr(
-                        context,
-                        'Todavía no tienes grupos. Crea uno para compartir preguntas.',
-                        "You don't have groups yet. Create one to share questions.",
-                      ),
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(fontSize: 13, color: c.muted),
-                    ),
-                    const SizedBox(height: 10),
-                    OutlinedButton(
-                      onPressed: () => context.push('/groups/create'),
-                      child: Text(tr(context, 'Crear grupo', 'Create group')),
-                    ),
-                  ],
-                );
-              }
-              return Column(
-                children: [
-                  for (final g in list)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(14),
-                        onTap: () => setState(() => _groupId = g.id),
-                        child: Ink(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: c.soft,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: _groupId == g.id ? c.brand : c.line,
-                              width: _groupId == g.id ? 2 : 1.5,
+                    for (final g in list)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () => setState(() => _groupId = g.id),
+                          child: Ink(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: c.soft,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: _groupId == g.id ? c.brand : c.line,
+                                width: _groupId == g.id ? 2 : 1.5,
+                              ),
                             ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 32,
-                                height: 32,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: g.color,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  g.name.isEmpty
-                                      ? '?'
-                                      : g.name[0].toUpperCase(),
-                                  style: GoogleFonts.montserrat(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white,
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 32,
+                                  height: 32,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: g.color,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    g.name.isEmpty
+                                        ? '?'
+                                        : g.name[0].toUpperCase(),
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  g.name,
-                                  style: GoogleFonts.montserrat(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    g.name,
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              if (_groupId == g.id)
-                                const Icon(ApruebaSymbols.check, size: 18),
-                            ],
+                                if (_groupId == g.id)
+                                  const Icon(ApruebaSymbols.check, size: 18),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              );
-            },
-          ),
+                  ],
+                );
+              },
+            ),
+          ],
+          if (widget.community)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Text(
+                tr(
+                  context,
+                  'La pregunta y tu comentario serán visibles para la comunidad.',
+                  'The question and your comment will be visible to the community.',
+                ),
+              ),
+            ),
           _label(
             tr(
               context,
@@ -271,8 +316,12 @@ class _ShareQuestionScreenState extends ConsumerState<ShareQuestionScreen> {
                 : Text(
                     tr(
                       context,
-                      'Compartir en el grupo',
-                      'Share with the group',
+                      widget.community
+                          ? 'Compartir en la comunidad'
+                          : 'Compartir en el grupo',
+                      widget.community
+                          ? 'Share with the community'
+                          : 'Share with the group',
                     ),
                   ),
           ),

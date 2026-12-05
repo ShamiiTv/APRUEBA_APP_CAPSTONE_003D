@@ -793,11 +793,20 @@ class _GroupDetailState extends ConsumerState<GroupDetailScreen> {
                             ),
                           ),
                         ],
-                        TextButton(
+                        TextButton.icon(
+                          icon: Icon(
+                            ApruebaSymbols.spark,
+                            size: 18,
+                            color: post.userLiked
+                                ? WfColors.of(context).brand
+                                : WfColors.of(context).muted,
+                          ),
                           onPressed: _liking.contains(post.id)
                               ? null
                               : () => _like(post),
-                          child: Text('${tr(context,'Me gusta','Like')} · ${post.likeCount}'),
+                          label: Text(
+                            '${post.userLiked ? tr(context, 'Quitar Me gusta', 'Unlike') : tr(context, 'Me gusta', 'Like')} · ${post.likeCount}',
+                          ),
                         ),
                         const SizedBox(height: 10),
                         Align(

@@ -88,16 +88,21 @@ class CommunityRepository {
     }
   }
 
-  Future<Post> createPost(String text, {String? groupId}) async {
+  Future<Post> createPost(
+    String text, {
+    String? groupId,
+    String? questionId,
+  }) async {
     try {
       final res = await ApiClient.dio.post(
         '/posts',
         data: {
           'text': text,
           'groupId': ?groupId,
+          'questionId': ?questionId,
           'requestId': await PendingOperation.id(
             'post:${groupId ?? 'public'}',
-            text,
+            questionId == null ? text : '$questionId:$text',
           ),
         },
       );
@@ -133,7 +138,8 @@ class CommunityRepository {
   Future<int> changeComment(String postId, String id, String? text) async {
     final url = '/posts/$postId/comments/$id';
     try {
-      final response = text == null ? await ApiClient.dio.delete(url)
+      final response = text == null
+          ? await ApiClient.dio.delete(url)
           : await ApiClient.dio.patch(url, data: {'text': text});
       return response.data['data']['commentCount'] as int;
     } on DioException catch (e) {

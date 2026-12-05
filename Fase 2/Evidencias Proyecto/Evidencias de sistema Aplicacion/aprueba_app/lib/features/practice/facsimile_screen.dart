@@ -231,14 +231,24 @@ class _FacsimileState extends ConsumerState<FacsimileScreen> {
             'Submitted answers will be saved. To resume later, close this dialog and leave the screen.',
           ),
         ),
+        actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(t('Seguir respondiendo', 'Keep answering')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(t('Finalizar ensayo', 'Finish mock exam')),
+          SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OutlinedButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(t('Seguir respondiendo', 'Keep answering')),
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(t('Finalizar ensayo', 'Finish mock exam')),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -608,54 +618,93 @@ class _FacsimileState extends ConsumerState<FacsimileScreen> {
                   'Mock exam finished early',
                 ),
         ),
-        Text(
-          '${s['correct']} / ${s['answered']}',
-          style: TextStyle(
-            fontSize: 42,
-            fontWeight: FontWeight.w800,
-            color: WfColors.of(context).brand,
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(24),
+          margin: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            color: WfColors.of(context).brand.withValues(alpha: .10),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: WfColors.of(context).brand.withValues(alpha: .25),
+            ),
+          ),
+          child: Text(
+            '${s['correct']} / ${s['answered']}',
+            style: TextStyle(
+              fontSize: 42,
+              fontWeight: FontWeight.w800,
+              color: WfColors.of(context).brand,
+            ),
           ),
         ),
         text(t('respuestas correctas', 'correct answers')),
         text(
           s['answered'] > 0
               ? "${(100 * s['correct'] / s['answered']).round()}${t(' % de aciertos sobre lo respondido', '% accuracy on answered questions')}"
-              : t('Sin respuestas para calcular el porcentaje',
-                  'Answer a question to calculate accuracy'),
+              : t(
+                  'Sin respuestas para calcular el porcentaje',
+                  'Answer a question to calculate accuracy',
+                ),
         ),
         text(
           '${t('Preguntas completadas', 'Questions completed')}: ${s['answered']} / ${s['total']}. ${t('No es puntaje PAES.', 'This is not a PAES score.')}',
         ),
         for (final item in s['review'])
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            leading: Icon(
-              item['isCorrect'] == true
-                  ? Icons.check_circle_outline
-                  : Icons.cancel_outlined,
-            ),
-            title: Text(item['statement']),
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    text(
-                      '${t('Tu respuesta', 'Your answer')}: ${option(item, item['selectedOption'])}',
-                    ),
-                    text(
-                      '${t('Respuesta correcta', 'Correct answer')}: ${option(item, item['correctAnswer'])}',
-                    ),
-                    text(item['explanation']),
-                    if ((item['keyConcept'] as String).isNotEmpty) ...[
-                      title(t('Concepto clave', 'Key concept')),
-                      text(item['keyConcept']),
-                    ],
-                  ],
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: ExpansionTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: item['isCorrect'] == true
+                      ? WfColors.of(context).success
+                      : WfColors.of(context).danger,
                 ),
               ),
-            ],
+              collapsedShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: WfColors.of(context).line),
+              ),
+              backgroundColor:
+                  (item['isCorrect'] == true
+                          ? WfColors.of(context).success
+                          : WfColors.of(context).danger)
+                      .withValues(alpha: .06),
+              collapsedBackgroundColor: WfColors.of(context).soft,
+              tilePadding: const EdgeInsets.all(14),
+              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              leading: Icon(
+                item['isCorrect'] == true
+                    ? Icons.check_circle_outline
+                    : Icons.cancel_outlined,
+                color: item['isCorrect'] == true
+                    ? WfColors.of(context).success
+                    : WfColors.of(context).danger,
+              ),
+              title: Text(item['statement']),
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      text(
+                        '${t('Tu respuesta', 'Your answer')}: ${option(item, item['selectedOption'])}',
+                      ),
+                      text(
+                        '${t('Respuesta correcta', 'Correct answer')}: ${option(item, item['correctAnswer'])}',
+                      ),
+                      text(item['explanation']),
+                      if ((item['keyConcept'] as String).isNotEmpty) ...[
+                        title(t('Concepto clave', 'Key concept')),
+                        text(item['keyConcept']),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         const SizedBox(height: 22),
         title(t('¿Necesitas apoyo personalizado?', 'Need personal support?')),

@@ -1,3 +1,4 @@
+import '../../core/widgets/aprueba_symbols.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/l10n/system_text.dart';
 import '../../core/widgets/content_skeleton.dart';
@@ -162,7 +163,6 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   Widget build(BuildContext context) {
     final c = WfColors.of(context);
 
-
     Widget body;
     if (_loading) {
       body = const ContentSkeleton(kind: 'cards');
@@ -193,7 +193,10 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
           children: [
-            SectionHeader(tr(context, 'Comunidad Aprueba', 'Aprueba Community'), Icons.forum_outlined),
+            SectionHeader(
+              tr(context, 'Comunidad Aprueba', 'Aprueba Community'),
+              Icons.forum_outlined,
+            ),
             const SizedBox(height: 10),
             Card(
               child: Padding(
@@ -377,15 +380,26 @@ class _PostCard extends StatelessWidget {
                         vertical: 4,
                         horizontal: 2,
                       ),
-                      child: Text(
-                        '${(p.userLiked ? tr(context,'Quitar Me gusta','Unlike') : tr(context,'Me gusta','Like'))} · ${p.likeCount}',
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          fontWeight: p.userLiked
-                              ? FontWeight.w800
-                              : FontWeight.w500,
-                          color: p.userLiked ? c.brand : c.muted,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            ApruebaSymbols.spark,
+                            size: 16,
+                            color: p.userLiked ? c.brand : c.muted,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '${(p.userLiked ? tr(context, 'Quitar Me gusta', 'Unlike') : tr(context, 'Me gusta', 'Like'))} · ${p.likeCount}',
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              fontWeight: p.userLiked
+                                  ? FontWeight.w800
+                                  : FontWeight.w500,
+                              color: p.userLiked ? c.brand : c.muted,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -399,7 +413,7 @@ class _PostCard extends StatelessWidget {
                         horizontal: 2,
                       ),
                       child: Text(
-                        '${tr(context,'Comentarios','Comments')} · ${p.commentCount}',
+                        '${tr(context, 'Comentarios', 'Comments')} · ${p.commentCount}',
                         style: GoogleFonts.inter(fontSize: 12, color: c.muted),
                       ),
                     ),

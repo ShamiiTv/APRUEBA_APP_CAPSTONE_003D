@@ -52,6 +52,26 @@ class PendingOperation {
     return id;
   }
 
+  static String _draftScope(String operation, String signature) =>
+      'draft:$operation:${base64Url.encode(utf8.encode(signature))}';
+
+  static Future<String> draftId(String operation, String signature) async {
+    final raw = await _storage.read(key: await _key(operation));
+    if (raw != null) {
+      final saved = jsonDecode(raw) as Map;
+      if (saved['signature'] == signature) return saved['id'] as String;
+    }
+    return id(_draftScope(operation, signature), signature);
+  }
+
+  static Future<void> completeDraft(String operation, String signature) async {
+    await complete(_draftScope(operation, signature));
+    final raw = await _storage.read(key: await _key(operation));
+    if (raw != null && (jsonDecode(raw) as Map)['signature'] == signature) {
+      await complete(operation);
+    }
+  }
+
   static bool definitiveRejection(DioException error) =>
       error.error != 'pending-operation-conflict' &&
       error.response?.statusCode != null &&

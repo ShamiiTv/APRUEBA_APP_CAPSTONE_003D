@@ -109,7 +109,7 @@ function Post({ initial }) {
   </article>;
 }
 
-export default function SocialFeed({ groupId, questionId }) {
+export default function SocialFeed({ groupId, questionId, questionPreview }) {
   const {lang}=useTheme();const tr=(es,en)=>lang==='en'?en:es;
   const [rows, setRows] = useState(null);
   const [cursor, setCursor] = useState(null);
@@ -144,7 +144,7 @@ export default function SocialFeed({ groupId, questionId }) {
   }, [load]);
   const submit = async event => {
     event.preventDefault();
-    const response = await mutation.run({ text: draft, ...(groupId ? { groupId } : {}), ...(attach && questionId ? { questionId } : {}) });
+    const response = await mutation.run({ text: draft.trim() || (attach && questionId ? tr('Pregunta para conversar', 'Question for discussion') : ''), ...(groupId ? { groupId } : {}), ...(attach && questionId ? { questionId } : {}) });
     if (!response) return;
     setRows(previous => merge([response.data], previous || []));
     setDraft(''); setAttach(false); setMessage(tr('Publicación registrada.','Post saved.'));
@@ -152,10 +152,11 @@ export default function SocialFeed({ groupId, questionId }) {
   return <div className="social-feed">
     <form className="community-composer" onSubmit={submit}>
       <label htmlFor={groupId ? `post-${groupId}` : 'post-public'}><ApruebaIcon name="chat" size={21} />{groupId ? tr('Comparte una pregunta o duda con tu grupo','Share a question or doubt with your group') : tr('Comparte una pregunta o duda con la comunidad','Share a question or doubt with the community')}</label>
-      <textarea id={groupId ? `post-${groupId}` : 'post-public'} rows={3} maxLength={3000} disabled={mutation.busy || !!mutation.pending} value={mutation.pending?.text ?? draft} onChange={event => setDraft(event.target.value)} />
+      {questionId && attach && <aside className="shared-question-preview" aria-label={tr('Pregunta que vas a compartir','Question you are sharing')}><strong><ApruebaIcon name="book" size={20} /> {tr('Pregunta adjunta','Attached question')}{questionPreview?.testId ? ` · ${questionPreview.testId.toUpperCase()}` : ''}</strong><p>{questionPreview?.statement || tr('Se adjuntará la pregunta que seleccionaste en práctica.','The question you selected in practice will be attached.')}</p></aside>}
+      <textarea placeholder={questionId ? tr('Agrega un comentario (opcional)','Add a comment (optional)') : undefined} id={groupId ? `post-${groupId}` : 'post-public'} rows={3} maxLength={3000} disabled={mutation.busy || !!mutation.pending} value={mutation.pending?.text ?? draft} onChange={event => setDraft(event.target.value)} />
       {questionId && <label className="social-check"><input type="checkbox" checked={mutation.pending ? !!mutation.pending.questionId : attach} disabled={mutation.busy || !!mutation.pending} onChange={event => setAttach(event.target.checked)} />{tr('Adjuntar la pregunta de práctica','Attach the practice question')}</label>}
       <p>{groupId ? tr('Solo los miembros de este grupo pueden ver esta publicación.','Only members of this group can see this post.') : tr('Tu nombre y publicación serán visibles para la comunidad de Aprueba.','Your name and post will be visible to the Aprueba community.')}</p>
-      <button disabled={mutation.busy || (!mutation.pending && !draft.trim())}>{mutation.pending ? tr('Reintentar publicación','Retry post') : tr('Publicar','Publish')}</button>
+      <button disabled={mutation.busy || (!mutation.pending && !draft.trim() && !(attach && questionId))}>{mutation.pending ? tr('Reintentar publicación','Retry post') : tr('Publicar','Publish')}</button>
     </form>
     {mutation.error && <p role="alert">{mutation.error}</p>}
     {message && <p role="status">{message}</p>}

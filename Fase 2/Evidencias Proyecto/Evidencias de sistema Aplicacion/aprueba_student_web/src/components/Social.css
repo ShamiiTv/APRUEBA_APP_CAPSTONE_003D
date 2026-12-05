@@ -20,3 +20,5 @@
 .groups-page button:focus-visible { outline:2px solid var(--cta); outline-offset:3px; }
 .group-membership { display:inline-block; margin:8px 10px 8px 0; border-radius:20px; padding:5px 10px; background:var(--soft); color:var(--ink); font-size:12px; font-weight:700; }
 .groups-page article { box-shadow:var(--shadow); }
+
+.shared-question-preview{padding:18px;border:1px solid var(--brand-ink);border-radius:14px;background:var(--soft);margin:16px 0}.shared-question-preview strong{display:flex;align-items:center;gap:8px;color:var(--brand-ink)}.shared-question-preview p{white-space:pre-wrap;line-height:1.6;margin-top:10px}
