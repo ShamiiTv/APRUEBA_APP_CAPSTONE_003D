@@ -47,6 +47,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   String? _selected;
   AnswerResult? _result;
   int _elapsedMs = 0;
+  int _requestId = 0;
 
   final Stopwatch _watch = Stopwatch();
   final ValueNotifier<int> _seconds = ValueNotifier<int>(0);
@@ -61,7 +62,11 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   @override
   void didUpdateWidget(covariant PracticeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.similarTo != widget.similarTo) _loadNext();
+    if (oldWidget.similarTo != widget.similarTo ||
+        oldWidget.initialTest != widget.initialTest ||
+        oldWidget.initialDifficulty != widget.initialDifficulty) {
+      _loadNext();
+    }
   }
 
   @override
@@ -126,7 +131,16 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   }
 
   Future<void> _loadNext() async {
+    final requestId = ++_requestId;
+    final test = widget.initialTest;
+    final difficulty = widget.initialDifficulty;
+    final similarTo = widget.similarTo;
+    _stopTimer();
+    _seconds.value = 0;
     setState(() {
+      _question = null;
+      _elapsedMs = 0;
+      _submitting = false;
       _loading = true;
       _error = null;
       _selected = null;
@@ -138,17 +152,15 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       try {
         await ref.read(testsProvider.future);
       } catch (_) {}
+      if (!mounted || requestId != _requestId) return;
       final repo = ref.read(practiceRepositoryProvider);
-      final next = widget.initialTest != null && widget.similarTo == null
-          ? await repo.nextForTest(
-              widget.initialTest!,
-              widget.initialDifficulty ?? 'd2',
-            )
-          : await repo.next(similarTo: widget.similarTo);
+      final next = test != null && similarTo == null
+          ? await repo.nextForTest(test, difficulty ?? 'd2')
+          : await repo.next(similarTo: similarTo);
       final onlyEmpty = next.allCompleted
           ? await _chosenTestsAreEmpty()
           : false;
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
       setState(() {
         _question = next.question;
         _quota = next.quota ?? _quota;
@@ -157,18 +169,21 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       });
       if (next.question != null) _startTimer();
     } on PracticeException catch (e) {
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
       if (e.isQuotaExceeded) {
         context.go('/unlock/${e.nextStep ?? 'upgrade'}');
         return;
       }
       setState(() => _error = e.message);
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && requestId == _requestId) {
+        setState(() => _loading = false);
+      }
     }
   }
 
   Future<void> _submit() async {
+    final requestId = _requestId;
     final q = _question;
     final sel = _selected;
     if (q == null || sel == null || _submitting) return;
@@ -184,7 +199,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       final result = await ref
           .read(practiceRepositoryProvider)
           .answer(questionId: q.id, selectedOption: sel, elapsedMs: _elapsedMs);
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
       setState(() {
         _result = result;
         _quota = result.quota ?? _quota;
@@ -197,7 +212,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       ref.invalidate(progressSnapshotProvider);
       ref.invalidate(progressProvider);
     } on PracticeException catch (e) {
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
       if (e.isQuotaExceeded) {
         context.go('/unlock/${e.nextStep ?? 'upgrade'}');
         return;
@@ -209,7 +224,9 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       setState(() => _error = e.message);
       _resumeTimer();
     } finally {
-      if (mounted) setState(() => _submitting = false);
+      if (mounted && requestId == _requestId) {
+        setState(() => _submitting = false);
+      }
     }
   }
 
@@ -243,7 +260,11 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
           ),
           IconButton(
             tooltip: tr(context, 'Niveles', 'Levels'),
-            onPressed: () => context.push('/levels'),
+            onPressed: _submitting
+                ? null
+                : () => context.push(
+                    '/levels?testId=${_question?.testId ?? widget.initialTest ?? 'm1'}',
+                  ),
             icon: const Icon(Icons.stairs),
           ),
         ],

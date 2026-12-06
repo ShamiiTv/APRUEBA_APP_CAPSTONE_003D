@@ -97,6 +97,33 @@ class _LevelsState extends ConsumerState<LevelsScreen> {
             }
             return Column(
               children: [
+                if (snapshot.data!.any(
+                      (level) => (level['available'] as num) > 0,
+                    ) &&
+                    !snapshot.data!.any(
+                      (level) => level['unlocked'] == true,
+                    )) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    tr(
+                      context,
+                      'En esta materia practicas con dificultad aleatoria: básica, intermedia y avanzada.',
+                      'This subject mixes basic, intermediate and advanced questions.',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: () => context.go('/practice?testId=$test'),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Text(
+                      tr(
+                        context,
+                        'Practicar esta materia',
+                        'Practice this subject',
+                      ),
+                    ),
+                  ),
+                ],
                 for (final level in snapshot.data!)
                   Card(
                     margin: const EdgeInsets.only(top: 12),

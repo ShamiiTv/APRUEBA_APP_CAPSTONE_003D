@@ -1,0 +1,19 @@
+Validación local: 2026-12-06
+
+[flutter-tests.log]
+00:06 +76: C:/Users/Shamii/APRUEBA_APP_CAPSTONE_003D/Fase 2/Evidencias Proyecto/Evidencias de sistema Aplicacion/aprueba_app/test/review_ux_regression_test.dart: quota skip dialog fits a narrow screen dark
+00:06 +77: C:/Users/Shamii/APRUEBA_APP_CAPSTONE_003D/Fase 2/Evidencias Proyecto/Evidencias de sistema Aplicacion/aprueba_app/test/tutors_screen_test.dart: buscar, filtrar y abrir perfil a 360px en Brightness.dark
+00:06 +78: C:/Users/Shamii/APRUEBA_APP_CAPSTONE_003D/Fase 2/Evidencias Proyecto/Evidencias de sistema Aplicacion/aprueba_app/test/tutors_screen_test.dart: (tearDownAll)
+00:06 +78: All tests passed!
+
+[flutter-analyze.log]
+30 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing aprueba_app...
+No issues found! (ran in 35.9s)
+
+[mobile-auth.log]
+{"checks":["Subject changes to M1 basic before submitting","Difficulty changes immediately to advanced","Free account chooses M2 with mixed difficulty","Single-subject plan can choose advanced M1","Single-subject plan keeps other subjects mixed"],"login":true,"errors":[]}
+
+(node:20292) MetadataLookupWarning: received unexpected error = All promises were rejected code = ETIMEDOUT, ENOTFOUND
+(Use `node --trace-warnings ...` to show where the warning was created)

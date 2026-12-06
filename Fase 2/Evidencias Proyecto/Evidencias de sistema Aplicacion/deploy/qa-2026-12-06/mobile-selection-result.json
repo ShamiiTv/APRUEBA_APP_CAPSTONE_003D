@@ -1,0 +1,13 @@
+{
+  "version": "1.3.13+202612061",
+  "environment": "Firebase demo emulators",
+  "login": true,
+  "checks": [
+    "Subject changes to M1 basic before submitting",
+    "Difficulty changes immediately to advanced",
+    "Free account chooses M2 with mixed difficulty",
+    "Single-subject plan can choose advanced M1",
+    "Single-subject plan keeps other subjects mixed"
+  ],
+  "errors": []
+}

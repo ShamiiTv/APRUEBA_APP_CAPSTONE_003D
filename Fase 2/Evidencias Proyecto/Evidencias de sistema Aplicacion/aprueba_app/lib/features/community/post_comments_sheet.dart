@@ -67,6 +67,7 @@ class _PostCommentsState extends State<PostCommentsSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
+        actionsOverflowButtonSpacing: 10,
         title: Text(
           deleting
               ? tr(context, '¿Eliminar comentario?', 'Delete comment?')
@@ -81,7 +82,7 @@ class _PostCommentsState extends State<PostCommentsSheet> {
                 onChanged: (v) => draft = v,
               ),
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: () => Navigator.pop(dialog, false),
             child: Text(tr(context, 'Cancelar', 'Cancel')),
           ),

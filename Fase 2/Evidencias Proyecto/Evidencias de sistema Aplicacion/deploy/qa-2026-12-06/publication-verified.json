@@ -1,0 +1,25 @@
+{
+  "version": "1.3.13+202612061",
+  "artifacts": [
+    {
+      "url": "https://aprueba.shamiiplay.com/descargas/Aprueba-1.3.13.apk",
+      "bytes": 66153686,
+      "sha256": "99dfdb331bdb4ede3ba7e745fcc1b349a2202f0f4b5aab74ed6d90c867c254be",
+      "matchesLocal": true
+    },
+    {
+      "url": "https://aprueba.shamiiplay.com/movil/main.dart.js",
+      "bytes": 4152690,
+      "sha256": "0c07e61eb5480a49d7e2e2733439b0a178a8ebd743fe041ab603dd956803cc20",
+      "matchesLocal": true
+    }
+  ],
+  "health": {
+    "data": {
+      "status": "ok",
+      "database": "connected (Firebase)"
+    },
+    "error": null,
+    "meta": null
+  }
+}

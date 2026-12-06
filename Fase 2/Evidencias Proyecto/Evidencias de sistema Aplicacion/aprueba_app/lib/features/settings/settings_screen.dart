@@ -35,7 +35,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() => _themeSaving = true);
     try {
       await theme.save(mode, () async {
-        await repository.updateProfile({'theme': mode == ThemeMode.system ? 'system' : dark ? 'dark' : 'light'});
+        await repository.updateProfile({
+          'theme': mode == ThemeMode.system
+              ? 'system'
+              : dark
+              ? 'dark'
+              : 'light',
+        });
         await profile.refresh();
       });
     } on ApiException catch (e) {
@@ -295,7 +301,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
-            SectionHeader(tr(context, 'Ajustes', 'Settings'), Icons.tune_rounded),
+            SectionHeader(
+              tr(context, 'Ajustes', 'Settings'),
+              Icons.tune_rounded,
+            ),
             const SizedBox(height: 12),
             rowCard(
               child: Row(
@@ -339,13 +348,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   style: bold,
                 ),
                 trailing: DropdownButton<ThemeMode>(
+                  underline: const SizedBox.shrink(),
                   value: mode,
                   items: [
-                    DropdownMenuItem(value: ThemeMode.system, child: Text(tr(context, 'Sistema', 'System'))),
-                    DropdownMenuItem(value: ThemeMode.light, child: Text(tr(context, 'Claro', 'Light'))),
-                    DropdownMenuItem(value: ThemeMode.dark, child: Text(tr(context, 'Oscuro', 'Dark'))),
+                    DropdownMenuItem(
+                      value: ThemeMode.system,
+                      child: Text(tr(context, 'Sistema', 'System')),
+                    ),
+                    DropdownMenuItem(
+                      value: ThemeMode.light,
+                      child: Text(tr(context, 'Claro', 'Light')),
+                    ),
+                    DropdownMenuItem(
+                      value: ThemeMode.dark,
+                      child: Text(tr(context, 'Oscuro', 'Dark')),
+                    ),
                   ],
-                  onChanged: _themeSaving ? null : (value) { if (value != null) _setTheme(value); },
+                  onChanged: _themeSaving
+                      ? null
+                      : (value) {
+                          if (value != null) _setTheme(value);
+                        },
                 ),
               ),
             ),
@@ -353,7 +376,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(tr(context, 'Idioma de la app', 'App language'), style: bold),
+                    child: Text(
+                      tr(context, 'Idioma de la app', 'App language'),
+                      style: bold,
+                    ),
                   ),
                   _langChip(context, ref, 'es', 'Español'),
                   _langChip(context, ref, 'en', 'English'),
