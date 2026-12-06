@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 
 class SectionHeader extends StatelessWidget {
-  const SectionHeader(this.title, this.icon, {super.key, this.trailing});
+  const SectionHeader(
+    this.title,
+    this.icon, {
+    super.key,
+    this.trailing,
+    this.subtitle,
+  });
   final String title;
   final IconData icon;
   final Widget? trailing;
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -30,10 +37,29 @@ class SectionHeader extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              if (subtitle != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  subtitle!,
+                  style: const TextStyle(
+                    color: Color(0xffe5edf6),
+                    fontSize: 12,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
         ?trailing,

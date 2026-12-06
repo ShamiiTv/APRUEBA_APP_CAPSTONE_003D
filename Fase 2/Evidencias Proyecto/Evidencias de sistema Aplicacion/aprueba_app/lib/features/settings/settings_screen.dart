@@ -342,12 +342,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             rowCard(
               child: ListTile(
-                leading: Icon(Icons.dark_mode_outlined, color: c.brand),
+                leading: Icon(switch (mode) {
+                  ThemeMode.system => Icons.brightness_auto_outlined,
+                  ThemeMode.light => Icons.light_mode_outlined,
+                  ThemeMode.dark => Icons.dark_mode_outlined,
+                }, color: c.brand),
                 contentPadding: EdgeInsets.zero,
-                title: Text(
-                  tr(context, 'Modo oscuro', 'Dark mode'),
-                  style: bold,
-                ),
+                title: Text(tr(context, 'Tema', 'Theme'), style: bold),
                 trailing: DropdownButton<ThemeMode>(
                   underline: const SizedBox.shrink(),
                   value: mode,
