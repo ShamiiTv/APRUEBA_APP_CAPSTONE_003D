@@ -1,0 +1,10 @@
+{
+  "version": "1.3.14+202612062",
+  "environment": "Read-only Android API 35 emulator",
+  "checks": [
+    "Cold external return resolves to Aprueba MainActivity",
+    "Warm return reuses the running process",
+    "An unauthenticated return still requires login; it grants no subscription"
+  ],
+  "paymentTest": "No real PayPal payment or authenticated native checkout performed"
+}

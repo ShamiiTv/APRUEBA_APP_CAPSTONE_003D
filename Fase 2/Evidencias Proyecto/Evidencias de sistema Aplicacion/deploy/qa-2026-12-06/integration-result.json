@@ -1,0 +1,18 @@
+{
+  "files": [
+    "test/accountDeletion.emulator.test.js",
+    "test/arena.emulator.test.js",
+    "test/auth.emulator.test.js",
+    "test/facsimile.emulator.test.js",
+    "test/improvements.emulator.test.js",
+    "test/loginSecurity.emulator.test.js",
+    "test/medals.emulator.test.js",
+    "test/parity.emulator.test.js",
+    "test/paypal.emulator.test.js",
+    "test/practice.emulator.test.js",
+    "test/quota.emulator.test.js",
+    "test/security.emulator.test.js",
+    "test/social.emulator.test.js"
+  ],
+  "exitCode": 0
+}

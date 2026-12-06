@@ -235,12 +235,15 @@ void main() {
               authRepositoryProvider.overrideWithValue(auth),
               testsProvider.overrideWith((ref) async => []),
             ],
-            child: MaterialApp.router(
-              routerConfig: router,
-              locale: const Locale('en'),
-              supportedLocales: const [Locale('en')],
-              localizationsDelegates: GlobalMaterialLocalizations.delegates,
-              theme: dark ? AppTheme.dark() : AppTheme.light(),
+            child: RepaintBoundary(
+              key: const ValueKey('review-capture'),
+              child: MaterialApp.router(
+                routerConfig: router,
+                locale: const Locale('en'),
+                supportedLocales: const [Locale('en')],
+                localizationsDelegates: GlobalMaterialLocalizations.delegates,
+                theme: dark ? AppTheme.dark() : AppTheme.light(),
+              ),
             ),
           ),
         );
@@ -258,6 +261,12 @@ void main() {
         final cancel = find.widgetWithText(OutlinedButton, 'Cancel');
         expect(tester.getSize(cancel).height, greaterThanOrEqualTo(48));
         expect(tester.getSize(cancel).width, greaterThan(200));
+        final remove = find.widgetWithText(FilledButton, 'Delete');
+        expect(
+          tester.getTopLeft(remove).dy - tester.getBottomLeft(cancel).dy,
+          greaterThanOrEqualTo(12),
+        );
+        await capture(tester, 'account-buttons-${dark ? 'dark' : 'light'}');
         await tester.ensureVisible(cancel);
         await tester.tap(cancel);
         await tester.pumpAndSettle();

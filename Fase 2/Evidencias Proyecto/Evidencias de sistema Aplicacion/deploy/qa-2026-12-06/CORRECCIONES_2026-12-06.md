@@ -1,6 +1,6 @@
 # Correcciones de práctica y diseño móvil — 6 de diciembre de 2026
 
-Versión: 1.3.13+202612061. Se aplican a Android y Flutter web, que comparten el código corregido. No cambia la política de suscripciones ni el servidor.
+Versión: 1.3.14+202612062. Se aplican a Android y Flutter web, que comparten el código corregido. La política de suscripciones no cambia. Los ajustes del retorno de PayPal y Grupos están en el informe complementario `PAYPAL_Y_GRUPOS_2026-12-06.md`.
 
 ## Problemas corregidos
 
@@ -10,6 +10,7 @@ Versión: 1.3.13+202612061. Se aplican a Android y Flutter web, que comparten el
 - El alumno gratuito podía ver niveles bloqueados sin un acceso para practicar la materia elegida. Se añadió «Practicar esta materia», con explicación de dificultad aleatoria, sin habilitar selección de niveles.
 - «Cancelar» en edición y eliminación de comentarios ahora es un botón con borde, ancho completo y separación respecto de Guardar/Eliminar.
 - Se eliminó la línea bajo el selector de tema en Ajustes.
+- Se separaron Cancelar y Eliminar por 12 px en el diálogo de borrado de cuenta. Se comprobó en claro y oscuro con el espacio del teclado abierto.
 
 ## Reglas comprobadas
 

@@ -1,0 +1,84 @@
+{
+  "checks": [
+    "Checkout carries web target and session; opening PayPal does not activate plan",
+    "Browser return alone does not grant paid access",
+    "Return in a new tab without opener updates the original signed-in window after server payment verification",
+    "Invitation copy actions preserve the full code and link",
+    "Refreshing statistics reloads data; cancelling leave preserves membership"
+  ],
+  "screens": [
+    {
+      "lang": "es",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false,
+      "contrastIssues": [],
+      "observedLocale": "es",
+      "observedDark": false
+    },
+    {
+      "lang": "es",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false,
+      "contrastIssues": [],
+      "observedLocale": "es",
+      "observedDark": true
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false,
+      "contrastIssues": [],
+      "observedLocale": "en",
+      "observedDark": true
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false,
+      "contrastIssues": [],
+      "observedLocale": "en",
+      "observedDark": false
+    },
+    {
+      "lang": "es",
+      "theme": "light",
+      "width": 390,
+      "overflow": false,
+      "contrastIssues": [],
+      "observedLocale": "es",
+      "observedDark": false
+    },
+    {
+      "lang": "es",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false,
+      "contrastIssues": [],
+      "observedLocale": "es",
+      "observedDark": true
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false,
+      "contrastIssues": [],
+      "observedLocale": "en",
+      "observedDark": true
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "width": 390,
+      "overflow": false,
+      "contrastIssues": [],
+      "observedLocale": "en",
+      "observedDark": false
+    }
+  ],
+  "errors": []
+}

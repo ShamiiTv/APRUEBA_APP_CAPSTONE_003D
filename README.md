@@ -43,7 +43,7 @@ Validación del código: `npm test` en API/web; `flutter analyze` y `flutter tes
 
 - [Web](https://aprueba.shamiiplay.com/)
 - [Interfaz móvil web](https://aprueba.shamiiplay.com/movil/)
-- [APK 1.3.13](https://aprueba.shamiiplay.com/descargas/Aprueba-1.3.13.apk), actualización del 6 de diciembre de 2026.
+- [APK 1.3.14](https://aprueba.shamiiplay.com/descargas/Aprueba-1.3.14.apk), actualización del 6 de diciembre de 2026.
 
 Los registros técnicos de cada publicación están en `deploy`. PayPal está integrado en entorno Sandbox. El [historial anterior del README](Revision%20de%20entrega/Historial%20README%20hasta%202026-12-02.md) conserva los estados y versiones históricos; no describe necesariamente el estado actual.
 
@@ -52,3 +52,5 @@ Los registros técnicos de cada publicación están en `deploy`. PayPal está in
 [Informe de pruebas web, móvil, API y seguridad](<Fase 2/Evidencias Proyecto/Evidencias de sistema Aplicacion/deploy/qa-2026-12-05/INFORME_QA_2026-12-05.md>). Incluye 262 pruebas automatizadas aprobadas, revisión en navegadores y Android emulado, evidencias y límites de cobertura.
 
 [Correcciones móviles del 6 de diciembre](<Fase 2/Evidencias Proyecto/Evidencias de sistema Aplicacion/deploy/qa-2026-12-06/CORRECCIONES_2026-12-06.md>): cambio inmediato de materia y dificultad, acceso gratuito con dificultad aleatoria y ajustes visuales. 78 pruebas Flutter aprobadas.
+
+[Retorno de PayPal y diseño de grupos](<Fase 2/Evidencias Proyecto/Evidencias de sistema Aplicacion/deploy/qa-2026-12-06/PAYPAL_Y_GRUPOS_2026-12-06.md>): entrega 1.3.14, 276 pruebas automatizadas aprobadas y evidencias de navegador y Android emulado.

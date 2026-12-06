@@ -17,12 +17,13 @@
     prepare(locale) {
       optionalStorage(() => localStorage.setItem('aprueba:checkout-locale', ['en', 'es'].includes(locale) ? locale : document.documentElement.lang === 'en' ? 'en' : 'es'));
       if (popup && !popup.closed) { popup.focus(); return true; }
-      session = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+      session ||= typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
       optionalStorage(() => sessionStorage.setItem(sessionKey, session));
       const width = 500, height = Math.min(760, screen.availHeight - 60);
       popup = window.open(`/paypal-return.html?result=opening&session=${encodeURIComponent(session)}`, 'aprueba-paypal', `popup=yes,width=${width},height=${height},left=${Math.max(0, Math.round(screenX + (outerWidth - width) / 2))},top=${Math.max(0, Math.round(screenY + (outerHeight - height) / 2))}`);
       return !!popup;
     },
+    sessionId() { return session || null; },
     navigate(url) { if (!allowed(url) || !popup || popup.closed) return false; popup.location.href = url; popup.focus(); return true; },
     open(url) { return this.prepare() && this.navigate(url); },
     close() {

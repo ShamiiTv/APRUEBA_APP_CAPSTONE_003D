@@ -1,3 +1,4 @@
+import {paypalReturnUrls} from '../src/services/paypalReturn.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {paidPeriod,sandboxApprovalUrl} from '../src/services/paypalSandbox.js';
@@ -26,4 +27,31 @@ test('foreign subscriptions, incorrect amounts and future payments do not grant 
 });
 test('cancelling renewal preserves only the verified paid period',()=>{
  assert.ok(paidPeriod({...subscription,status:'CANCELLED'},{transactions:[payment]},record,new Date('2026-02-01')));
+});
+
+test('checkout return URLs preserve the original client and correlation', () => {
+  for (const target of ['web', 'mobile', 'android']) {
+    const urls = paypalReturnUrls('https://aprueba.example', target, 'fixture-checkout-session');
+    for (const [kind, href] of Object.entries(urls)) {
+      const url = new URL(href);
+      assert.equal(url.origin, 'https://aprueba.example');
+      assert.equal(url.pathname, '/paypal-return.html');
+      assert.equal(url.searchParams.get('target'), target);
+      assert.equal(url.searchParams.get('session'), 'fixture-checkout-session');
+      assert.equal(url.searchParams.get('result'), kind === 'returnUrl' ? 'return' : 'cancel');
+    }
+  }
+});
+test('checkout return accepts old clients and rejects arbitrary destinations', () => {
+  assert.equal(new URL(paypalReturnUrls('https://aprueba.example').returnUrl).searchParams.get('target'), 'web');
+  for (const target of ['https://evil.example', '//evil.example', '', null, {}]) {
+    assert.throws(() => paypalReturnUrls('https://aprueba.example', target), {status: 400});
+  }
+  for (const session of ['../login', 'short', {}, 'x'.repeat(101)]) {
+    assert.throws(() => paypalReturnUrls('https://aprueba.example', 'web', session), {status: 400});
+  }
+});
+test('checkout return requires HTTPS outside local emulators', () => {
+  assert.throws(() => paypalReturnUrls('http://aprueba.example'), {status: 503});
+  assert.ok(paypalReturnUrls('http://localhost:5173').returnUrl.startsWith('http://localhost:5173/'));
 });

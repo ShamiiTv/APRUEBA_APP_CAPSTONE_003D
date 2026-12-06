@@ -25,7 +25,7 @@ globalThis.fetch=async(url,options={})=>{
  if(u.pathname==='/v1/billing/subscriptions'&&options.method==='POST'){
    const key=options.headers['PayPal-Request-Id'];
    let s=[...remote.values()].find(v=>v.requestKey===key);
-   if(!s){s={id:`I-FIXTURE${++sequence}`,plan_id:json.plan_id,custom_id:json.custom_id,status:'APPROVAL_PENDING',requestKey:key};remote.set(s.id,s);}
+   if(!s){s={id:`I-FIXTURE${++sequence}`,plan_id:json.plan_id,custom_id:json.custom_id,status:'APPROVAL_PENDING',requestKey:key,returnUrl:json.application_context.return_url,cancelUrl:json.application_context.cancel_url};remote.set(s.id,s);}
    // Force both HTTP requests past the reservation before either can commit.
    starts++;if(starts===2)releaseStarts();if(starts<=2)await bothStarts;
    return result({...s,links:[{rel:'approve',href:`https://www.sandbox.paypal.com/webapps/billing/subscriptions?ba_token=${s.id}`}]});
@@ -43,9 +43,10 @@ const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listeni
 const call=async(path,body,actor=uid,extraHeaders={})=>{const r=await fetch(base+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Fixture-User':actor,...(extraHeaders['paypal-transmission-sig']?{'paypal-auth-algo':'SHA256withRSA','paypal-cert-url':'https://api.sandbox.paypal.com/v1/notifications/certs/fixture','paypal-transmission-id':'fixture','paypal-transmission-time':new Date().toISOString()}:{}),...extraHeaders},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,...await r.json()};};
 after(async()=>{globalThis.fetch=originalFetch;for(const id of remote.keys())await db.collection('paypalSandboxSubscriptions').doc(id).delete();await db.collection('paypalSandboxSales').doc('PAYPAL-FIXTURE-SALE').delete();for(const id of [uid,other])await db.recursiveDelete(db.collection('users').doc(id));await new Promise(r=>server.close(r));});
 test('sandbox checkout: retry, no premature activation, ownership, paid confirmation and cancellation',async()=>{
- const body={planId:'all',billingCycle:'monthly',requestId:randomUUID()};
+ const body={planId:'all',billingCycle:'monthly',requestId:randomUUID(),returnTarget:'android',checkoutSession:randomUUID()};
  const [a,b]=await Promise.all([call('/start',body),call('/start',body)]);assert.equal(a.status,200,JSON.stringify(a));assert.equal(b.status,200);assert.equal(a.data.subscription.id,b.data.subscription.id);assert.equal(remote.size,1);
- assert.equal((await call('/legacy',body)).status,503);
+ const returnUrl=new URL(remote.get(a.data.subscription.id).returnUrl);assert.equal(returnUrl.searchParams.get('target'),'android');assert.equal(returnUrl.searchParams.get('session'),body.checkoutSession);
+ assert.equal((await call('/legacy',{planId:body.planId,billingCycle:body.billingCycle,requestId:body.requestId})).status,503);
  assert.equal((await call('/status')).data.user.plan,'free');assert.equal((await call('/status',null,other)).data.subscription,null);
  const s=[...remote.values()][0];s.status='ACTIVE';assert.equal((await call('/status')).data.user.plan,'free');
  paid=true;wrongAmount=true;assert.equal((await call('/status')).data.user.plan,'free');wrongAmount=false;
@@ -62,4 +63,10 @@ test('sandbox checkout: retry, no premature activation, ownership, paid confirma
  const next=await call('/start',{...body,requestId:randomUUID()});assert.equal(next.status,200);
  assert.equal((await call('/cancel',{})).data.abandoned,true);
  assert.equal((await call('/status')).data.subscription,null);
+});
+
+test('checkout refuses an injected return destination before contacting PayPal', async () => {
+ const before=remote.size;
+ const r=await call('/start',{planId:'all',requestId:randomUUID(),returnTarget:'https://evil.example'});
+ assert.equal(r.status,400);assert.equal(remote.size,before);
 });

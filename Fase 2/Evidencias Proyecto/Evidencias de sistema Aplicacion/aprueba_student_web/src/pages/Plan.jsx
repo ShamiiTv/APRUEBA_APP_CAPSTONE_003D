@@ -58,7 +58,7 @@ export default function Plan(){
    if(!operation.current){try{operation.current=JSON.parse(sessionStorage.getItem(key));}catch{sessionStorage.removeItem(key);}}
    if(operation.current&&operation.current.signature!==signature)throw new Error(en?'Resume your pending subscription first.':'Continúa primero con tu suscripción pendiente.');
    operation.current||={signature,id:crypto.randomUUID()};sessionStorage.setItem(key,JSON.stringify(operation.current));
-   const res=await apiFetch(sandbox?'/plans/paypal':'/plans/subscribe',{method:'POST',body:JSON.stringify({...payload,requestId:operation.current.id})});
+   const res=await apiFetch(sandbox?'/plans/paypal':'/plans/subscribe',{method:'POST',body:JSON.stringify({...payload,requestId:operation.current.id,returnTarget:'web',...(window.apruebaCheckout?.sessionId?.()?{checkoutSession:window.apruebaCheckout.sessionId()}:{})})});
    sessionStorage.removeItem(key);operation.current=null;
    if(sandbox){setSubscription(res.data.subscription);const url=res.data.subscription?.approvalUrl;
     if(url){const opened=window.apruebaCheckout?.navigate(url);setCheckout({phase:'waiting',approvalUrl:url,blocked:!opened});}

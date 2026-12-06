@@ -127,6 +127,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
               actionsOverflowDirection: VerticalDirection.down,
+              actionsOverflowButtonSpacing: 12,
               actions: [
                 OutlinedButton(
                   onPressed: busy ? null : () => Navigator.of(ctx).pop(false),

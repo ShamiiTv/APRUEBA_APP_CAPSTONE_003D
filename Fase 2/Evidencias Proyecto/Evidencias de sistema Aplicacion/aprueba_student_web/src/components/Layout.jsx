@@ -11,14 +11,14 @@ import NotificationBell from './NotificationBell';
 export default function Layout({restoring=false}) {
   const {pathname}=useLocation();
   const { user, logout, saveProfile } = useAuth();
-  const { theme, lang, t, prepareThemeChange } = useTheme();
+  const { theme, lang, t, prepareThemeChange, setTheme } = useTheme();
   const [appearanceSaving,setAppearanceSaving] = useState(false);
   const [appearanceError,setAppearanceError] = useState('');
   const appearanceRequest = useRef(false);
   const saveAppearance = async patch => {
     if (appearanceRequest.current) return;
     appearanceRequest.current = true;setAppearanceSaving(true);setAppearanceError('');
-    try { await saveProfile(patch); }
+    try { await saveProfile(patch); if ('theme' in patch) setTheme(patch.theme); }
     catch(error) { setAppearanceError(error.message); }
     finally { appearanceRequest.current = false;setAppearanceSaving(false); }
   };

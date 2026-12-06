@@ -303,6 +303,14 @@ class _PlansState extends ConsumerState<PlansScreen>
         data: {
           'planId': plan,
           'billingCycle': 'monthly',
+          if (sandbox)
+            'returnTarget': kIsWeb
+                ? 'mobile'
+                : defaultTargetPlatform == TargetPlatform.android
+                ? 'android'
+                : 'mobile',
+          if (sandbox && payment_window.sessionId() != null)
+            'checkoutSession': payment_window.sessionId(),
           if (plan == 'uni') 'testId': testId,
           'requestId': await PendingOperation.id('plan', '$plan:$testId'),
         },

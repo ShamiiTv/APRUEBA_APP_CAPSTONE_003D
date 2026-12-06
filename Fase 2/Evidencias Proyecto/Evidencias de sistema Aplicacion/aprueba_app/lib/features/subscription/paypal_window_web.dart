@@ -8,6 +8,8 @@ external JSBoolean _prepare(JSString locale);
 external JSBoolean _navigate(JSString url);
 @JS('apruebaCheckout.open')
 external JSBoolean _open(JSString url);
+@JS('apruebaCheckout.sessionId')
+external JSString? _sessionId();
 @JS('apruebaCheckout.close')
 external void _close();
 
@@ -39,4 +41,12 @@ void close() {
   try {
     _close();
   } catch (_) {}
+}
+
+String? sessionId() {
+  try {
+    return _sessionId()?.toDart;
+  } catch (_) {
+    return null;
+  }
 }

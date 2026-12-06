@@ -1,4 +1,6 @@
 import SectionHeader from '../components/SectionHeader';
+import ApruebaIcon from '../components/ApruebaIcon';
+import '../components/GroupDetails.css';
 import {uiText} from '../i18n/uiText';
 import ContentSkeleton from '../components/ContentSkeleton';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -21,6 +23,7 @@ function GroupDetails({ id, questionId, onBack, onLeft }) {
   const [confirmLeave,setConfirmLeave] = useState(false);
   const [busy,setBusy] = useState(false);
   const guard = useRef(false);
+  const codeDisplay = useRef(null);
   useEffect(() => {
     const controller = new AbortController();
     apiFetch(`/groups/${encodeURIComponent(id)}`, { signal: controller.signal }).then(response => {
@@ -39,25 +42,46 @@ function GroupDetails({ id, questionId, onBack, onLeft }) {
   };
   const copy = async (link = false) => {
     try {await navigator.clipboard.writeText(link ? 'https://aprueba.shamiiplay.com/invitacion?codigo='+encodeURIComponent(group.inviteCode || id) : group.inviteCode || id);setMessage(tr('Código de invitación copiado.','Invitation code copied.'));}
-    catch {setMessage(tr('No se pudo copiar. Selecciona el código completo que aparece debajo.','Could not copy. Select the full code below.'));}
+    catch {if(codeDisplay.current)codeDisplay.current.open=true;setMessage(tr('No se pudo copiar. Selecciona el código completo que aparece debajo.','Could not copy. Select the full code below.'));}
   };
-  return <div>
-    <button onClick={onBack}>{tr('Volver a mis grupos','Back to my groups')}</button>
+  return <div className="group-detail">
+    <div className="group-detail-toolbar">
+      <button className="group-secondary" onClick={onBack}>← {tr('Volver a mis grupos','Back to my groups')}</button>
+      <button className="group-secondary" disabled={busy} onClick={()=>setRevision(value=>value+1)}><ApruebaIcon name="chart" size={18} />{tr('Actualizar estadísticas del grupo','Refresh group statistics')}</button>
+    </div>
     {error && <p role="alert">{error}</p>}
-    <button disabled={busy} onClick={()=>setRevision(value=>value+1)}>{tr('Actualizar estadísticas del grupo','Refresh group statistics')}</button>
-    {message && <p role="status">{message}</p>}
+    {message && <p className="group-notice" role="status">{message}</p>}
     {!group && !error && <ContentSkeleton kind="group-detail" />}
     {group && !error && <>
-      <h2>{group.name}</h2><p>{group.description}</p><p>{group.visibility==='public'?tr('Grupo público','Public group'):tr('Grupo privado','Private group')}</p><p>{uiText(lang,SUBJECTS.find(([test])=>test===group.subjectTestId)?.[1])} · {group.memberCount} {tr('miembros','members')}</p>
-      <section><h3>{tr('Invitar miembros','Invite members')}</h3><p>{tr('Comparte este código completo con quien quieras invitar. El código permite solicitar el ingreso al grupo.','Share this full code with people you want to invite. It allows them to join the group.')}</p><code style={{overflowWrap:'anywhere'}}>{group.inviteCode || id}</code><div className="social-actions"><button onClick={()=>copy(true)}>{tr('Copiar enlace de invitación','Copy invitation link')}</button><button onClick={()=>copy(false)}>{tr('Copiar código completo','Copy full invitation code')}</button><button disabled={busy} onClick={()=>setConfirmLeave(true)}>{tr('Salir del grupo','Leave group')}</button></div>
-        {confirmLeave && <div role="group" aria-label={tr('Confirmar salida','Confirm leaving')}><p>{tr('¿Salir del grupo? Si eres líder, el primer miembro restante será el nuevo líder. Si no quedan miembros, el grupo se cerrará.','Leave this group? If you are the leader, the first remaining member becomes the leader. Empty groups close.')}</p><button disabled={busy} onClick={leave}>{tr('Confirmar salida','Confirm leaving')}</button> <button disabled={busy} onClick={()=>setConfirmLeave(false)}>{tr('Cancelar salida','Cancel leaving')}</button></div>}
+      <SectionHeader icon="group" title={group.name} detail={group.visibility==='public'?tr('Grupo público','Public group'):tr('Grupo privado','Private group')}>
+        {uiText(lang,SUBJECTS.find(([test])=>test===group.subjectTestId)?.[1])} · {group.memberCount} {tr('miembros','members')}
+      </SectionHeader>
+      {group.description && <p className="group-description">{group.description}</p>}
+      <section className="group-invite-panel">
+        <div className="group-section-heading"><span className="group-section-icon"><ApruebaIcon name="group" size={24} /></span><div><h2>{tr('Invita a tu equipo','Invite your study team')}</h2><p>{tr('Comparte el enlace para que tus compañeros puedan unirse a este grupo.','Share the invitation link so your classmates can join this group.')}</p></div></div>
+        <div className="social-actions group-invite-actions">
+          <button onClick={()=>copy(true)}>{tr('Copiar enlace de invitación','Copy invitation link')}</button>
+          <button onClick={()=>copy(false)}>{tr('Copiar código completo','Copy full invitation code')}</button>
+          <button className="group-leave" disabled={busy} onClick={()=>setConfirmLeave(true)}>{tr('Salir del grupo','Leave group')}</button>
+        </div>
+        <details className="group-invite-code" ref={codeDisplay}><summary>{tr('Ver código de invitación','View invitation code')}</summary><code>{group.inviteCode || id}</code></details>
+        {confirmLeave && <div className="group-leave-confirm" role="group" aria-label={tr('Confirmar salida','Confirm leaving')}><p>{tr('¿Salir del grupo? Si eres líder, el primer miembro restante será el nuevo líder. Si no quedan miembros, el grupo se cerrará.','Leave this group? If you are the leader, the first remaining member becomes the leader. Empty groups close.')}</p><div className="social-actions"><button className="group-leave" disabled={busy} onClick={leave}>{tr('Confirmar salida','Confirm leaving')}</button><button disabled={busy} onClick={()=>setConfirmLeave(false)}>{tr('Cancelar salida','Cancel leaving')}</button></div></div>}
       </section>
-      <section><h3>{tr('Estadísticas de práctica','Practice statistics')}</h3>
-        <p>{tr('Respuestas correctas del grupo','Group correct answers')}: <strong>{accuracy(group.statistics.accuracy,lang)}</strong> · {tr('Tu resultado','Your result')}: <strong>{accuracy(group.statistics.myAccuracy,lang)}</strong></p>
-        <p>{tr(`${group.statistics.correct} correctas de ${group.statistics.answered} primeras respuestas en la materia. Incluye práctica anterior al ingreso; no es puntaje PAES.`,`${group.statistics.correct} correct of ${group.statistics.answered} first answers in this subject. Includes practice before joining; not a PAES score.`)}</p>
-        <div className="social-table"><table><thead><tr><th>{tr('Miembro','Member')}</th><th>{tr('Rol','Role')}</th><th>{tr('Respuestas','Answers')}</th><th>{tr('Correctas','Correct')}</th></tr></thead><tbody>{group.members.map(member=><tr key={member.uid}><td>{member.name}</td><td>{member.role==='owner'?tr('Líder','Leader'):tr('Miembro','Member')}</td><td>{member.answered}</td><td>{accuracy(member.accuracy,lang)}</td></tr>)}</tbody></table></div>
+      <section className="group-statistics">
+        <div className="group-section-heading"><span className="group-section-icon group-section-icon--stats"><ApruebaIcon name="chart" size={24} /></span><div><h2>{tr('Estadísticas de práctica','Practice statistics')}</h2><p>{tr('Una vista compartida de la práctica en esta materia.','A shared view of practice in this subject.')}</p></div></div>
+        <div className="group-metrics">
+          <div className="group-metric"><span>{tr('Aciertos del grupo','Group accuracy')}</span><strong className={group.statistics.accuracy==null?'group-metric-empty':''}>{accuracy(group.statistics.accuracy,lang)}</strong><small>{group.statistics.correct} {tr('respuestas correctas','correct answers')}</small></div>
+          <div className="group-metric group-metric--personal"><span>{tr('Tu resultado','Your result')}</span><strong className={group.statistics.myAccuracy==null?'group-metric-empty':''}>{accuracy(group.statistics.myAccuracy,lang)}</strong><small>{tr('En la materia del grupo','In this group’s subject')}</small></div>
+          <div className="group-metric group-metric--answers"><span>{tr('Respuestas del equipo','Team answers')}</span><strong>{group.statistics.answered}</strong><small>{tr('Primeras respuestas en esta materia','First answers in this subject')}</small></div>
+        </div>
+        <p className="group-stats-note">{tr('Incluye práctica anterior al ingreso al grupo. Estas estadísticas no equivalen a un puntaje PAES.','Includes practice before joining the group. These statistics are not a PAES score.')}</p>
+        <div className="social-table group-members-table"><table><thead><tr><th>{tr('Miembro','Member')}</th><th>{tr('Rol','Role')}</th><th>{tr('Respuestas','Answers')}</th><th>{tr('Correctas','Correct')}</th></tr></thead><tbody>{group.members.map(member=><tr key={member.uid}>
+          <td className="group-member-name"><span className="group-member-avatar" aria-hidden="true">{(member.name || '?').trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</span><span>{member.name}</span></td>
+          <td data-label={tr('Rol','Role')}><span className={'group-role'+(member.role==='owner'?' group-role--owner':'')}>{member.role==='owner'?tr('Líder','Leader'):tr('Miembro','Member')}</span></td>
+          <td data-label={tr('Respuestas','Answers')}>{member.answered}</td><td data-label={tr('Correctas','Correct')}>{accuracy(member.accuracy,lang)}</td>
+        </tr>)}</tbody></table></div>
       </section>
-      <h3>{tr('Preguntas compartidas y conversación','Shared questions and discussion')}</h3>
+      <div className="group-discussion-heading"><ApruebaIcon name="chat" size={24}/><h2>{tr('Preguntas compartidas y conversación','Shared questions and discussion')}</h2></div>
       <SocialFeed key={id} groupId={id} questionId={questionId} />
     </>}
   </div>;
@@ -122,7 +146,7 @@ export default function Groups() {
     } catch(cause){setMessage(cause.message);}
     finally{guard.current=false;setJoining(false);}
   };
-  if(selected)return <div className="social-page groups-page"><SectionHeader icon="group" title={t.groups.title}></SectionHeader><GroupDetails key={selected} id={selected} questionId={questionId} onBack={()=>open(null)} onLeft={()=>{open(null);setMessage(tr('Saliste del grupo.','You left the group.'));load();}} /></div>;
+  if(selected)return <div className="social-page groups-page"><GroupDetails key={selected} id={selected} questionId={questionId} onBack={()=>open(null)} onLeft={()=>{open(null);setMessage(tr('Saliste del grupo.','You left the group.'));load();}} /></div>;
   return <div className="social-page groups-page">
     <SectionHeader icon="group" title={t.groups.title}>{t.groups.subtitle}</SectionHeader>
     {questionId && <p>{tr('Elige un grupo de la materia para compartir la pregunta de práctica con una duda o aporte.','Choose a group for this subject to share your practice question.')}</p>}

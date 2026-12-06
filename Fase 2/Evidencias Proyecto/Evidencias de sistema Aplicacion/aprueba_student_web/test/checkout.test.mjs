@@ -76,3 +76,37 @@ test('PayPal return without opener signals the parent and closes instead of navi
   closeLater();assert.equal(closed,1);
   elements['return-link'].click({preventDefault(){}});assert.equal(closed,2);
 });
+
+test('checkout keeps its correlation when the PayPal window must be reopened', () => {
+ const env=setup();env.window.apruebaCheckout.prepare();const session=env.window.apruebaCheckout.sessionId();
+ env.popup.closed=true;env.window.apruebaCheckout.prepare();assert.equal(env.window.apruebaCheckout.sessionId(),session);
+ env.window.apruebaCheckout.close();assert.equal(env.window.apruebaCheckout.sessionId(),null);
+});
+function returnPage(search, cachedSession=null) {
+ const elements=Object.fromEntries(['return-title','return-message','return-link','return-help'].map(id=>[id,{textContent:'',addEventListener(name,fn){this[name]=fn;}}]));
+ let signal,closed=0,later;
+ const location={search,origin:'https://aprueba.example'};
+ runInNewContext(readFileSync(new URL('../public/paypal-return.js',import.meta.url),'utf8'),{
+  window:{opener:null,name:'',close(){closed++;}},document:{documentElement:{},getElementById:id=>elements[id]},
+  location,navigator:{language:'es'},URLSearchParams,Date,
+  localStorage:{getItem:()=>null,setItem:(key,value)=>{signal=JSON.parse(value);}},
+  sessionStorage:{getItem:()=>cachedSession},setTimeout:fn=>{later=fn;},
+ });
+ return {elements,location,get signal(){return signal;},get closed(){return closed;},runTimer:()=>later?.()};
+}
+test('return in a new tab notifies the original checkout after PayPal loses opener and storage', () => {
+ const page=returnPage('?result=return&target=web&session=fixture-checkout-session');
+ assert.equal(page.signal.session,'fixture-checkout-session');assert.equal(page.elements['return-link'].href,'#');
+ page.runTimer();assert.equal(page.closed,1);
+});
+test('Android return opens the installed app without forwarding tokens or claiming payment', () => {
+ const page=returnPage('?result=return&target=android&subscription_id=UNTRUSTED&token=FAKE');
+ assert.equal(page.elements['return-link'].href,'intent://app/plans?payment=return#Intent;scheme=aprueba;package=com.example.aprueba_app;end');
+ assert.equal(page.signal,undefined);assert.doesNotMatch(page.elements['return-title'].textContent,/confirmado/);
+ page.runTimer();assert.equal(page.location.href,page.elements['return-link'].href);
+});
+test('unmatched legacy return does not navigate to a protected login in a new tab', () => {
+ const page=returnPage('?result=cancel');assert.equal(page.elements['return-link'].href,'#');
+ page.elements['return-link'].click({preventDefault(){}});assert.equal(page.closed,1);
+ assert.match(page.elements['return-help'].textContent,/pestaña original/);
+});
